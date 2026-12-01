@@ -29,11 +29,11 @@ if [ "$SF" = "1" ]; then
 else
     echo "== $PDK/$EXP: bỏ Genus, Innovus chạy tiếp từ bước $START_FROM"
 fi
-echo "== $EXP: Innovus"; innovus $INNOVUS_OPTS -files "$ROOT/scripts/innovus/run_pnr.tcl" -log "$L/innovus"
+echo "== $EXP: Innovus"; innovus $INNOVUS_OPTS -files "$ROOT/scripts/innovus/run_pnr.tcl" -log "$L/innovus" || echo "!! Innovus dừng vì lỗi, xem ERROR_STAGE trong log"
 
 # lệnh nào lệch version đều có dòng WARNING_TRY trong log
 # (chỉ lấy dòng do script in ra, bỏ các dòng Innovus chép lại mã nguồn)
-PAT='^(\[[^]]*\][[:space:]]*)?WARNING_(TRY|SKIP):'
+PAT='^(\[[^]]*\][[:space:]]*)?(WARNING_(TRY|SKIP)|ERROR_STAGE|CTS):'
 GL=$(ls -t "$L"/genus.log* 2>/dev/null | head -1); IL=$(ls -t "$L"/innovus.log* 2>/dev/null | grep -v logv | head -1)
 grep -h -E -A1 "$PAT" $GL $IL 2>/dev/null | grep -v '^--$' > "$L/warnings_try_skip.txt" || true
 echo "== $EXP: $(grep -c -E "$PAT" "$L/warnings_try_skip.txt" || true) WARNING_TRY/SKIP, xem $L/warnings_try_skip.txt"

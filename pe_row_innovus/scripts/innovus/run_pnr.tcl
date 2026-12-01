@@ -37,7 +37,12 @@ foreach pnr_stg $PNR_STAGES {
         read_db [file join $RUN db $pnr_prev.db]
     }
     banner $pnr_stg
-    source [file join $HERE $pnr_stg.tcl]
+    # loi o buoc nao thi bao ro va thoat Innovus (khong de lai dau nhac @innovus)
+    if {[catch {source [file join $HERE $pnr_stg.tcl]} pnr_err]} {
+        puts "ERROR_STAGE: $pnr_stg loi: $pnr_err"
+        puts "Sua xong thi chay tiep: START_FROM=$pnr_k ./run_exp.sh $EXP"
+        exit 1
+    }
     write_db [file join $RUN db $pnr_stg.db]
     incr PNR_RAN
 }

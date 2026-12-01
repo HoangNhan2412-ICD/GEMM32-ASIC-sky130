@@ -1,7 +1,7 @@
-# 05_cts.tcl - cây clock + sửa hold
-#   base : ccopt_design -cts  (chỉ dựng cây, cân skew, không useful skew) - giống flow mở
-#   cts  : ccopt_design đầy đủ (useful skew) + cây clock tiết kiệm công suất
-# giống OL: skew mục tiêu 200 ps, margin sửa setup/hold của resizer
+# 05_cts.tcl - cay clock + sua hold
+#   base : ccopt_design -cts  (chi dung cay, can skew, khong useful skew) - giong flow mo
+#   cts  : ccopt_design day du (useful skew) + cay clock tiet kiem cong suat
+# giong OL: skew muc tieu 200 ps, margin sua setup/hold cua resizer
 try_cmd {set_db cts_target_skew $CTS_TARGET_SKEW}
 try_cmd {set_db opt_setup_target_slack $SETUP_MARGIN}
 try_cmd {set_db opt_hold_target_slack  $HOLD_MARGIN}
@@ -11,11 +11,11 @@ if {$ICG_CELL ne ""}              { try_cmd {set_db cts_clock_gating_cells [list
 
 if {$K(CCOPT)} {
     try_cmd {set_db opt_useful_skew true}
-    try_cmd {set_db cts_use_inverters true}            ;# inverter clock: ít tụ hơn buffer
+    try_cmd {set_db cts_use_inverters true}            ;# inverter clock: it tu hon buffer
     try_cmd {set_db cts_target_max_transition_clock_tree [expr {0.10*$CLK_PERIOD}]}
     ccopt_design
 } else {
-    # chỉ dựng cây clock, không useful skew (bản Stylus 25 không còn "ccopt_design -cts")
+    # chi dung cay clock, khong useful skew (ban Stylus 25 khong con "ccopt_design -cts")
     try_cmd {set_db opt_useful_skew false}
     try_cmd {set_db cts_opt_useful_skew false}
     if {![try_cmd {clock_design}]} { ccopt_design }

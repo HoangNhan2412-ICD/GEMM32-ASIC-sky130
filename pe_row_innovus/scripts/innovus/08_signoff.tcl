@@ -1,6 +1,6 @@
-# 08_signoff.tcl - kiểm cuối và xuất file
-#   timing có crosstalk + OCV/CPPR ở mọi view, công suất theo activity, DRC/antenna,
-#   netlist + SDF (cho GLS có SDF) + DEF (+ GDS nếu có layer map)
+# 08_signoff.tcl - kiem cuoi va xuat file
+#   timing co crosstalk + OCV/CPPR o moi view, cong suat theo activity, DRC/antenna,
+#   netlist + SDF (cho GLS co SDF) + DEF (+ GDS neu co layer map)
 try_cmd {set_db delaycal_enable_si true}
 try_cmd {set_db timing_analysis_type ocv}
 try_cmd {set_db timing_analysis_cppr both}
@@ -24,7 +24,7 @@ try_cmd {write_sdf -view [main_view] [file join $O pe_row_[main_view].sdf]}
 try_cmd {write_def [file join $O pe_row_final.def]}
 if {$GDS_MAP ne ""} {
     try_cmd {write_stream [file join $O pe_row.gds] -map_file $GDS_MAP -merge $STD_GDS -unit 1000}
-} else { skip "GDS_MAP trống: không xuất GDS" }
+} else { skip "GDS_MAP trong: khong xuat GDS" }
 
 inv_metrics signoff
 inv_checks signoff

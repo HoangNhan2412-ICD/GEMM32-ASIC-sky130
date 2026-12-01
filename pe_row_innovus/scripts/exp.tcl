@@ -1,17 +1,17 @@
 # =============================================================================
-# exp.tcl - các thí nghiệm. Mỗi thí nghiệm bật ĐÚNG MỘT kỹ thuật so với base
-# (trừ combo). Chọn bằng biến môi trường EXP.
+# exp.tcl - cac thi nghiem. Moi thi nghiem bat DUNG MOT ky thuat so voi base
+# (tru combo). Chon bang bien moi truong EXP.
 #
-#   base    CHÉP FLOW OPENLANE CỦA row_v1: cùng ràng buộc, mật độ, tỉ lệ khung,
-#           lưới nguồn, lớp route, skew CTS, margin sửa timing; CTS thuần,
-#           không clock gating, lấp chỗ trống như OL (xem bảng trong README)
-#   cg      + clock gating tự động trong Genus
-#   mbff    + flop nhiều bit (nếu thư viện có)
-#   mvt     + nhiều ngưỡng Vt (cần LIB_*_MVT trong env.tcl)
-#   cts     + CCOpt đầy đủ: useful skew, cây clock tiết kiệm công suất
-#   act     + tối ưu công suất theo activity (Genus + Innovus đọc VCD/SAIF)
-#   dens    + mật độ core 70 % (base 55 %)
-#   decapir + decap chỉ đặt theo IR động (giai đoạn 2, cần scripts/voltus)
+#   base    CHEP FLOW OPENLANE CUA row_v1: cung rang buoc, mat do, ti le khung,
+#           luoi nguon, lop route, skew CTS, margin sua timing; CTS thuan,
+#           khong clock gating, lap cho trong nhu OL (xem bang trong README)
+#   cg      + clock gating tu dong trong Genus
+#   mbff    + flop nhieu bit (neu thu vien co)
+#   mvt     + nhieu nguong Vt (can LIB_*_MVT trong env.tcl)
+#   cts     + CCOpt day du: useful skew, cay clock tiet kiem cong suat
+#   act     + toi uu cong suat theo activity (Genus + Innovus doc VCD/SAIF)
+#   dens    + mat do core 70 % (base 55 %)
+#   decapir + decap chi dat theo IR dong (giai doan 2, can scripts/voltus)
 #   combo   cg + mbff + mvt + cts + act
 # =============================================================================
 set EXP [expr {[info exists ::env(EXP)] ? $::env(EXP) : "base"}]
@@ -36,6 +36,6 @@ switch -- $EXP {
     dens    { set K(UTIL) 0.70 }
     decapir { set K(DECAP) ir }
     combo   { set K(CG) 1; set K(MBFF) 1; set K(MVT) 1; set K(CCOPT) 1; set K(ACT) 1 }
-    default { puts "ERROR: EXP '$EXP' không có trong exp.tcl"; exit 1 }
+    default { puts "ERROR: EXP '$EXP' khong co trong exp.tcl"; exit 1 }
 }
 puts "EXP=$EXP  [array get K]"

@@ -18,8 +18,13 @@ if [ ! -f "$ROOT/sim/out/window.txt" ] || ! grep -q "clk_period_ns=$(printf %.4f
     exit 1
 fi
 
+# bước bắt đầu/kết thúc (01..08); để trống = chạy đủ
+SF=$((10#${START_FROM:-1})); ST=$((10#${STOP_AFTER:-8}))
+export START_FROM=$SF STOP_AFTER=$ST
+echo "== $PDK/$EXP: Innovus chạy từ bước $SF tới bước $ST"
+
 cd "$ROOT/runs/$PDK/$EXP"      # file tạm của tool nằm trong thư mục run
-if [ "${START_FROM:-01}" = "01" ]; then
+if [ "$SF" = "1" ]; then
     echo "== $PDK/$EXP: Genus";   genus -no_gui -files "$ROOT/scripts/genus/syn.tcl" -log "$L/genus"
 else
     echo "== $PDK/$EXP: bỏ Genus, Innovus chạy tiếp từ bước $START_FROM"
@@ -27,6 +32,10 @@ fi
 echo "== $EXP: Innovus"; innovus $INNOVUS_OPTS -files "$ROOT/scripts/innovus/run_pnr.tcl" -log "$L/innovus"
 
 # lệnh nào lệch version đều có dòng WARNING_TRY trong log
-grep -h -A1 "WARNING_TRY\|WARNING_SKIP" "$L"/*.log* 2>/dev/null > "$L/warnings_try_skip.txt" || true
-echo "== $EXP: $(grep -c WARNING_TRY "$L/warnings_try_skip.txt" || true) WARNING_TRY, xem $L/warnings_try_skip.txt"
+# (chỉ lấy dòng do script in ra, bỏ các dòng Innovus chép lại mã nguồn)
+PAT='^(\[[^]]*\][[:space:]]*)?WARNING_(TRY|SKIP):'
+GL=$(ls -t "$L"/genus.log* 2>/dev/null | head -1); IL=$(ls -t "$L"/innovus.log* 2>/dev/null | grep -v logv | head -1)
+grep -h -E -A1 "$PAT" $GL $IL 2>/dev/null | grep -v '^--$' > "$L/warnings_try_skip.txt" || true
+echo "== $EXP: $(grep -c -E "$PAT" "$L/warnings_try_skip.txt" || true) WARNING_TRY/SKIP, xem $L/warnings_try_skip.txt"
+echo "== log Innovus mới nhất: $IL"
 python3 "$ROOT/tools/collect_metrics.py" "$ROOT"

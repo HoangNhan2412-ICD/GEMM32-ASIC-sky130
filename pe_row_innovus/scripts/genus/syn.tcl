@@ -1,27 +1,27 @@
 # =============================================================================
 # syn.tcl - Genus: RTL -> netlist cho ProcessingElementRow
-# Chạy: EXP=base genus -no_gui -files scripts/genus/syn.tcl -log runs/base/log/genus
+# Chay: EXP=base genus -no_gui -files scripts/genus/syn.tcl -log runs/base/log/genus
 # Ra: runs/<EXP>/syn/netlist.v, netlist.sdc, rpt/syn_*.rpt
 # =============================================================================
 source [file join [file dirname [info script]] .. common.tcl]
 banner "GENUS  EXP=$EXP  period=$CLK_PERIOD ns"
 
 set_db max_cpus_per_server $CORES
-set_db information_level 1   ;# log gọn; tăng lên 7 khi cần gỡ lỗi Genus
+set_db information_level 1   ;# log gon; tang len 7 khi can go loi Genus
 
-# ---- thư viện --------------------------------------------------------------
-# tổng hợp ở corner chậm (SS) nếu có, như flow chuẩn; không có thì dùng TT
+# ---- thu vien --------------------------------------------------------------
+# tong hop o corner cham (SS) neu co, nhu flow chuan; khong co thi dung TT
 set libs [libs_of SS]
 if {[llength $libs] == 0} { set libs [libs_of TT] }
-if {[llength $libs] == 0} { puts "ERROR: LIB_SS và LIB_TT trong env.tcl đều trống"; exit 1 }
+if {[llength $libs] == 0} { puts "ERROR: LIB_SS va LIB_TT trong env.tcl deu trong"; exit 1 }
 read_libs $libs
 if {[llength [lef_list]] > 0} { try_cmd {read_physical -lef [lef_list]} }
 foreach c $DONT_USE { try_cmd {set_db [get_db lib_cells */$c] .dont_use true} }
 
-# ---- RTL (không sửa; define giống row_v1) ----------------------------------
+# ---- RTL (khong sua; define giong row_v1) ----------------------------------
 set_db init_hdl_search_path [file join $ROOT rtl]
 set rtl [list [file join $ROOT rtl PE.v] [file join $ROOT rtl PE_row.v]]
-# file define đặt trước để chắc chắn GEMM_DP_RESET=0 có hiệu lực ở mọi version
+# file define dat truoc de chac chan GEMM_DP_RESET=0 co hieu luc o moi version
 set dfile [file join $RUN syn defines.v]
 set f [open $dfile w]
 foreach d $HDL_DEFINES { lassign [split $d =] n v; puts $f "`define $n $v" }
@@ -33,7 +33,7 @@ check_design -unresolved
 gen_sdc [file join $RUN syn input.sdc]
 read_sdc [file join $RUN syn input.sdc]
 
-# ---- kỹ thuật theo thí nghiệm -------------------------------------------------
+# ---- ky thuat theo thi nghiem -------------------------------------------------
 if {$K(CG)} {
     set_db lp_insert_clock_gating true
     try_cmd {set_db lp_clock_gating_min_flops 4}
@@ -44,7 +44,7 @@ if {$K(MBFF)} {
     try_cmd {set_db multibit_allow_unused_bits false}
 }
 if {$K(MVT)} {
-    # cho tool đổi Vt theo slack: path dư slack -> HVT (rò ít)
+    # cho tool doi Vt theo slack: path du slack -> HVT (ro it)
     try_cmd {set_db opt_leakage_to_dynamic_ratio 1.0}
     try_cmd {set_db leakage_power_effort high}
 }
@@ -57,7 +57,7 @@ proc read_activity_genus {} {
         set sc [string map {/ .} $ACT_SCOPE]
         if {[try_cmd {read_vcd -static -vcd_scope $sc $ACT_VCD}]} { return 1 }
     }
-    skip "không đọc được file activity (chạy sim/run_sim.sh trước)"
+    skip "khong doc duoc file activity (chay sim/run_sim.sh truoc)"
     return 0
 }
 if {$K(ACT)} {
@@ -66,12 +66,12 @@ if {$K(ACT)} {
     try_cmd {set_db opt_leakage_to_dynamic_ratio 0.5}
 }
 
-# ---- tổng hợp ----------------------------------------------------------------
+# ---- tong hop ----------------------------------------------------------------
 syn_generic
 syn_map
 syn_opt
 
-# công suất báo bằng CÙNG file activity cho mọi thí nghiệm (đọc sau tối ưu nếu không phải "act")
+# cong suat bao bang CUNG file activity cho moi thi nghiem (doc sau toi uu neu khong phai "act")
 if {!$K(ACT)} { read_activity_genus }
 
 set R [file join $RUN rpt]
@@ -86,7 +86,7 @@ report_qor                      > $R/syn_qor.rpt
 write_hdl > [file join $RUN syn netlist.v]
 write_sdc > [file join $RUN syn netlist.sdc]
 
-# metric nhanh của synthesis (tổng hợp chi tiết do tools/collect_metrics.py đọc report)
+# metric nhanh cua synthesis (tong hop chi tiet do tools/collect_metrics.py doc report)
 set all NA; set seq NA
 try_cmd {set all [llength [get_db insts]]}
 try_cmd {set seq [llength [get_db insts -if {.is_flop}]]}

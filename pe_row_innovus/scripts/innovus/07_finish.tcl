@@ -1,12 +1,12 @@
-# 07_finish.tcl - chip finishing theo đúng thứ tự lab 10
-#   1 via nhiều lỗ  2 giãn dây  3 làm to dây  4 filler/decap
-#   5 sửa DRC + timing  6 metal fill  -> sau mỗi bước time_design
-# Lệnh nào ở server khác version: chép đúng lệnh trong lab 10 vào file user/lab10_<bước>.tcl,
-# script sẽ dùng file đó thay cho lệnh mặc định.
+# 07_finish.tcl - chip finishing theo dung thu tu lab 10
+#   1 via nhieu lo  2 gian day  3 lam to day  4 filler/decap
+#   5 sua DRC + timing  6 metal fill  -> sau moi buoc time_design
+# Lenh nao o server khac version: chep dung lenh trong lab 10 vao file user/lab10_<buoc>.tcl,
+# script se dung file do thay cho lenh mac dinh.
 proc lab10 {step default_cmds} {
     global ROOT
     set u [file join $ROOT user lab10_$step.tcl]
-    if {[file exists $u]} { puts "lab10 $step: dùng $u"; uplevel #0 [list source $u]; return }
+    if {[file exists $u]} { puts "lab10 $step: dung $u"; uplevel #0 [list source $u]; return }
     foreach c $default_cmds { uplevel #0 [list try_cmd $c] }
 }
 proc tcheck {tag} {
@@ -14,33 +14,33 @@ proc tcheck {tag} {
     try_cmd {time_design -post_route -report_dir [file join $RUN rpt finish_$tag]}
 }
 
-# 1. via nhiều lỗ
+# 1. via nhieu lo
 lab10 via { {route_design -via_opt} }
 tcheck via
 
-# 2. giãn dây
+# 2. gian day
 lab10 spread { {route_design -wire_opt} }
 tcheck spread
 
-# 3. làm to dây: chỉ net còn dư slack (WIDEN_MIN_SLACK), rộng WIDEN_FACTOR lần.
-#    Lệnh NDR khác nhau theo version nên mặc định chỉ báo; chép lệnh lab 10 vào user/lab10_widen.tcl.
-lab10 widen { {puts "WARNING_SKIP: chưa có user/lab10_widen.tcl, bỏ qua bước làm to dây"} }
+# 3. lam to day: chi net con du slack (WIDEN_MIN_SLACK), rong WIDEN_FACTOR lan.
+#    Lenh NDR khac nhau theo version nen mac dinh chi bao; chep lenh lab 10 vao user/lab10_widen.tcl.
+lab10 widen { {puts "WARNING_SKIP: chua co user/lab10_widen.tcl, bo qua buoc lam to day"} }
 tcheck widen
 
 # 4. filler / decap
 try_cmd {set_db add_fillers_check_drc true}
 if {$K(DECAP) eq "ir"} {
-    # giai đoạn 2: decap chỉ ở điểm nóng IR do scripts/voltus/ir.tcl sinh ra
+    # giai doan 2: decap chi o diem nong IR do scripts/voltus/ir.tcl sinh ra
     set plan [file join $RUN rpt decap_plan.tcl]
-    if {[file exists $plan]} { source $plan } else { skip "chưa có $plan (chạy scripts/voltus/ir.tcl trên bản base trước)" }
+    if {[file exists $plan]} { source $plan } else { skip "chua co $plan (chay scripts/voltus/ir.tcl tren ban base truoc)" }
     set fill $FILLER_CELLS
 } else {
-    # base: lấp decap trước rồi filler, giống cách OpenLane đang lấp chỗ trống
+    # base: lap decap truoc roi filler, giong cach OpenLane dang lap cho trong
     set fill [concat $DECAP_CELLS $FILLER_CELLS]
 }
-if {[llength $fill] > 0} { add_fillers -base_cells $fill -prefix FILLER } else { skip "FILLER_CELLS trống" }
+if {[llength $fill] > 0} { add_fillers -base_cells $fill -prefix FILLER } else { skip "FILLER_CELLS trong" }
 
-# 5. sửa DRC rồi timing (DRV trước, rồi setup/hold)
+# 5. sua DRC roi timing (DRV truoc, roi setup/hold)
 try_cmd {route_eco -fix_drc}
 opt_design -post_route -drv
 opt_design -post_route -setup -hold

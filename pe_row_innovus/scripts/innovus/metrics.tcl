@@ -1,7 +1,7 @@
 # =============================================================================
-# metrics.tcl - đo số sau mỗi giai đoạn Innovus (giống create_snapshot/report_metric
-# trong lab, nhưng ghi ra file text để gom nhiều thí nghiệm vào một bảng).
-# Mỗi phép đo bọc catch: phép nào không chạy được trên version của server thì ghi NA.
+# metrics.tcl - do so sau moi giai doan Innovus (giong create_snapshot/report_metric
+# trong lab, nhung ghi ra file text de gom nhieu thi nghiem vao mot bang).
+# Moi phep do boc catch: phep nao khong chay duoc tren version cua server thi ghi NA.
 # =============================================================================
 
 set ::ACT_LOADED 0
@@ -26,7 +26,7 @@ proc load_activity {} {
         set ::ACT_LOADED 1; return 1
     }
     if {[file exists $ACT_VCD]} {
-        # chỉ lấy đúng cửa sổ tính (window.txt do testbench ghi)
+        # chi lay dung cua so tinh (window.txt do testbench ghi)
         lassign [act_window] t0 t1
         if {$t0 ne "" && [try_cmd {read_activity_file -format VCD -scope $ACT_SCOPE -start ${t0}ns -end ${t1}ns $ACT_VCD}]} {
             set ::ACT_LOADED 1; return 1
@@ -35,7 +35,7 @@ proc load_activity {} {
             set ::ACT_LOADED 1; return 1
         }
     }
-    skip "Innovus chưa đọc được activity: công suất sẽ là vectorless, KHÔNG dùng để so"
+    skip "Innovus chua doc duoc activity: cong suat se la vectorless, KHONG dung de so"
     return 0
 }
 
@@ -61,7 +61,7 @@ proc inv_metrics {stage} {
     set R [file join $RUN rpt]
     set kv {}
 
-    # --- timing: WNS theo từng view (ns) ---
+    # --- timing: WNS theo tung view (ns) ---
     set views {}
     catch { set views [get_db analysis_views .name] }
     foreach {tag view early} {setup_tt v_tt 0 setup_ss v_ss 0 hold_tt v_tt 1 hold_ff v_ff 1} {
@@ -75,7 +75,7 @@ proc inv_metrics {stage} {
         lappend kv wns_$tag $s
     }
 
-    # --- số cell và diện tích theo loại (um2) ---
+    # --- so cell va dien tich theo loai (um2) ---
     array set n {logic 0 filler 0 decap 0 phys 0 icg 0 clkbuf 0}
     array set a {logic 0 filler 0 decap 0 phys 0 icg 0 clkbuf 0}
     catch {
@@ -88,7 +88,7 @@ proc inv_metrics {stage} {
     foreach k {logic icg clkbuf filler decap phys} {
         lappend kv n_$k $n($k) area_$k [format %.3f $a($k)]
     }
-    # diện tích "chức năng" = logic + icg + buffer clock (không tính filler/decap/tap)
+    # dien tich "chuc nang" = logic + icg + buffer clock (khong tinh filler/decap/tap)
     lappend kv area_func [format %.3f [expr {$a(logic) + $a(icg) + $a(clkbuf)}]]
     set nreg NA
     catch { set nreg [sizeof_collection [all_registers]] }
@@ -100,7 +100,7 @@ proc inv_metrics {stage} {
     catch { set die  [bbox_area [get_db current_design .bbox]] }
     lappend kv area_core $core area_die $die
 
-    # --- chiều dài dây tín hiệu (um), chỉ có sau route ---
+    # --- chieu dai day tin hieu (um), chi co sau route ---
     set wl NA
     catch {
         set wl 0
@@ -111,7 +111,7 @@ proc inv_metrics {stage} {
     }
     lappend kv wirelength $wl
 
-    # --- công suất: cùng một file activity cho mọi thí nghiệm ---
+    # --- cong suat: cung mot file activity cho moi thi nghiem ---
     set act [load_activity]
     lappend kv activity_loaded $act
     lappend kv power_view [main_view]
@@ -124,7 +124,7 @@ proc inv_metrics {stage} {
     puts "METRICS $stage: $kv"
 }
 
-# Kiểm vật lý, đếm marker (DRC, antenna)
+# Kiem vat ly, dem marker (DRC, antenna)
 proc inv_checks {stage} {
     global RUN
     set R [file join $RUN rpt]

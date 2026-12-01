@@ -1,7 +1,7 @@
-# 01_init.tcl - nạp netlist, LEF và MMMC (3 corner: ss / tt / ff)
+# 01_init.tcl - nap netlist, LEF va MMMC (3 corner: ss / tt / ff)
 set_multi_cpu_usage -local_cpu $CORES
 
-# ---- sinh file MMMC cho thí nghiệm này -----------------------------------
+# ---- sinh file MMMC cho thi nghiem nay -----------------------------------
 proc rc_opt {kind} {
     set q [set ::QRC_$kind]; set c [set ::CAPTABLE_$kind]
     if {$q ne ""} { return [list -qrc_tech $q] }
@@ -14,7 +14,7 @@ set f [open $mf w]
 set views_setup {}; set views_hold {}
 foreach {c rc temp} [list TT TYP $TEMP_TT SS MAX $TEMP_SS FF MIN $TEMP_FF] {
     set libs [libs_of $c]
-    if {[llength $libs] == 0} { puts "WARNING_SKIP: corner $c không có lib, bỏ view này"; continue }
+    if {[llength $libs] == 0} { puts "WARNING_SKIP: corner $c khong co lib, bo view nay"; continue }
     set lc [string tolower $c]; set lr [string tolower $rc]
     puts $f "create_library_set -name ls_$lc -timing [list $libs]"
     puts $f "create_timing_condition -name tc_$lc -library_sets ls_$lc"
@@ -31,7 +31,7 @@ foreach v [lsort -unique [concat $views_setup $views_hold]] {
 puts $f "set_analysis_view -setup [list $views_setup] -hold [list $views_hold]"
 close $f
 
-# ---- nạp thiết kế ---------------------------------------------------------
+# ---- nap thiet ke ---------------------------------------------------------
 set_db init_power_nets  $PWR_NET
 set_db init_ground_nets $GND_NET
 read_mmmc $mf
@@ -44,7 +44,7 @@ connect_global_net $GND_NET -type pg_pin -pin_base_name $GND_PIN -inst_base_name
 try_cmd {connect_global_net $PWR_NET -type tie_hi -inst_base_name *}
 try_cmd {connect_global_net $GND_NET -type tie_lo -inst_base_name *}
 
-# phân tích timing kiểu OCV có CPPR, giống signoff thật
+# phan tich timing kieu OCV co CPPR, giong signoff that
 try_cmd {set_db timing_analysis_type ocv}
 try_cmd {set_db timing_analysis_cppr both}
 try_cmd {set_db design_process_node $PROCESS_NODE}
@@ -53,12 +53,12 @@ if {$ROUTE_TOP_LAYER ne ""}    { try_cmd {set_db design_top_routing_layer $ROUTE
 if {$ROUTE_BOTTOM_LAYER ne ""} { try_cmd {set_db design_bottom_routing_layer $ROUTE_BOTTOM_LAYER} }
 if {[llength $TIE_CELLS] > 0} { try_cmd {set_db add_tieoffs_cells $TIE_CELLS} }
 
-# Thí nghiệm "mvt": cho phép đổi Vt khi tối ưu
+# Thi nghiem "mvt": cho phep doi Vt khi toi uu
 if {$K(MVT)} {
     try_cmd {set_db opt_leakage_to_dynamic_ratio 1.0}
     try_cmd {set_db opt_power_effort high}
 }
-# Thí nghiệm "act": tối ưu công suất theo activity
+# Thi nghiem "act": toi uu cong suat theo activity
 if {$K(ACT)} {
     load_activity
     try_cmd {set_db opt_power_effort high}

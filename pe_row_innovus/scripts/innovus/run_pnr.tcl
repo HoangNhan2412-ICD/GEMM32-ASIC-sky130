@@ -1,36 +1,49 @@
 # =============================================================================
-# run_pnr.tcl - Innovus (Stylus): netlist -> layout, đủ các bước flow chuẩn
+# run_pnr.tcl - Innovus (Stylus): netlist -> layout, du cac buoc flow chuan
 #   01 init  02 floorplan  03 powerplan  04 place  05 cts  06 route
 #   07 finishing (lab 10)  08 signoff
-# Chạy: EXP=base innovus -stylus -no_gui -files scripts/innovus/run_pnr.tcl -log runs/base/log/innovus
-# Dừng giữa chừng: STOP_AFTER=05. Chạy tiếp từ một bước: START_FROM=05 (đọc db của bước 04).
-# Db lưu ở runs/<PDK>/<EXP>/db/<bước>.db
+# Chay: EXP=base innovus -stylus -no_gui -files scripts/innovus/run_pnr.tcl -log runs/base/log/innovus
+# Dung giua chung: STOP_AFTER=05. Chay tiep tu mot buoc: START_FROM=05 (doc db cua buoc 04).
+# Db luu o runs/<PDK>/<EXP>/db/<buoc>.db
 # =============================================================================
 set HERE [file dirname [info script]]
 source [file join $HERE .. common.tcl]
 source [file join $HERE metrics.tcl]
 banner "INNOVUS  EXP=$EXP  period=$CLK_PERIOD ns"
 
-set STOP_AFTER [expr {[info exists ::env(STOP_AFTER)] ? $::env(STOP_AFTER) : "08"}]
-set START_FROM [expr {[info exists ::env(START_FROM)] ? $::env(START_FROM) : "01"}]
-set STAGES {01_init 02_floorplan 03_powerplan 04_place 05_cts 06_route 07_finish 08_signoff}
-set started 0
-foreach s $STAGES {
-    set n [string range $s 0 1]
-    if {!$started} {
-        if {$n ne $START_FROM} { continue }
-        set started 1
-        if {$n ne "01"} {
-            # chạy tiếp: nạp db của bước ngay trước
-            set prev [lindex $STAGES [expr {[lsearch -exact $STAGES $s] - 1}]]
-            banner "read_db $prev"
-            read_db [file join $RUN db $prev.db]
-        }
+# Chon buoc: so sanh theo SO (05, 5, " 05" deu hieu la buoc 5), in ra de de kiem tra
+proc pnr_stage_num {name def} {
+    set v ""
+    if {[info exists ::env($name)]} { set v [string trim $::env($name)] }
+    if {$v eq ""} { return $def }
+    if {[scan $v %d x] != 1 || $x < 1 || $x > 8} {
+        puts "ERROR: $name='$v' khong hop le (can 01..08)"; exit 1
     }
-    banner $s
-    source [file join $HERE $s.tcl]
-    write_db [file join $RUN db $s.db]
-    if {$n eq $STOP_AFTER} { break }
+    return $x
+}
+set PNR_START [pnr_stage_num START_FROM 1]
+set PNR_STOP  [pnr_stage_num STOP_AFTER 8]
+puts "PNR: chay tu buoc $PNR_START toi buoc $PNR_STOP"
+set PNR_STAGES {01_init 02_floorplan 03_powerplan 04_place 05_cts 06_route 07_finish 08_signoff}
+set PNR_RAN 0
+foreach pnr_stg $PNR_STAGES {
+    scan [string range $pnr_stg 0 1] %d pnr_k
+    if {$pnr_k < $PNR_START} { continue }
+    if {$pnr_k > $PNR_STOP}  { break }
+    if {$PNR_RAN == 0 && $pnr_k > 1} {
+        # chay tiep: nap db cua buoc ngay truoc
+        set pnr_prev [lindex $PNR_STAGES [expr {$pnr_k - 2}]]
+        banner "read_db $pnr_prev"
+        read_db [file join $RUN db $pnr_prev.db]
+    }
+    banner $pnr_stg
+    source [file join $HERE $pnr_stg.tcl]
+    write_db [file join $RUN db $pnr_stg.db]
+    incr PNR_RAN
+}
+if {$PNR_RAN == 0} {
+    puts "ERROR: khong chay buoc nao (START_FROM=$PNR_START STOP_AFTER=$PNR_STOP)"
+    exit 1
 }
 puts "INNOVUS DONE"
 exit

@@ -1,10 +1,10 @@
-# decap_plan_template.tcl - mẫu cho thí nghiệm decapir (giai đoạn 2)
-# Chép thành runs/decapir/rpt/decap_plan.tcl sau khi đã có bản đồ IR của base
-# (scripts/voltus/ir.tcl). Ý tưởng: chỉ đặt decap ở vùng sụt áp cao, chỗ còn lại để
-# 07_finish.tcl lấp bằng filler thường.
+# decap_plan_template.tcl - mau cho thi nghiem decapir (giai doan 2)
+# Chep thanh runs/decapir/rpt/decap_plan.tcl sau khi da co ban do IR cua base
+# (scripts/voltus/ir.tcl). Y tuong: chi dat decap o vung sut ap cao, cho con lai de
+# 07_finish.tcl lap bang filler thuong.
 #
-# Mỗi vùng: {x1 y1 x2 y2} (um) lấy từ bản đồ IR. Đổi lệnh cho khớp version server
-# (đối chiếu lab Voltus/Innovus của khoá học).
+# Moi vung: {x1 y1 x2 y2} (um) lay tu ban do IR. Doi lenh cho khop version server
+# (doi chieu lab Voltus/Innovus cua khoa hoc).
 set hotspots {
     {0 0 10 10}
 }

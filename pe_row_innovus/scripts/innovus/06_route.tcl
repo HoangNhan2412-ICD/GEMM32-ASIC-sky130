@@ -1,7 +1,7 @@
-# 06_route.tcl - route + tối ưu sau route (có tính crosstalk)
+# 06_route.tcl - route + toi uu sau route (co tinh crosstalk)
 try_cmd {set_db route_design_with_timing_driven true}
 try_cmd {set_db route_design_with_si_driven true}
-# antenna: OL chèn diode khi route (GRT_ANT_ITERS) -> NanoRoute tự nhảy lớp và chèn diode
+# antenna: OL chen diode khi route (GRT_ANT_ITERS) -> NanoRoute tu nhay lop va chen diode
 try_cmd {set_db route_design_antenna_diode_insertion true}
 if {$ANTENNA_CELL ne ""} { try_cmd {set_db route_design_antenna_cell_name $ANTENNA_CELL} }
 route_design

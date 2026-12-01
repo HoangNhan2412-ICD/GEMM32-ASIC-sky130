@@ -7,7 +7,7 @@ source [file join [file dirname [info script]] .. common.tcl]
 banner "GENUS  EXP=$EXP  period=$CLK_PERIOD ns"
 
 set_db max_cpus_per_server $CORES
-set_db information_level 7
+set_db information_level 1   ;# log gọn; tăng lên 7 khi cần gỡ lỗi Genus
 
 # ---- thư viện --------------------------------------------------------------
 # tổng hợp ở corner chậm (SS) nếu có, như flow chuẩn; không có thì dùng TT

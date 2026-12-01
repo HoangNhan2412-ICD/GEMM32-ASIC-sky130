@@ -129,12 +129,15 @@ proc inv_checks {stage} {
     global RUN
     set R [file join $RUN rpt]
     set kv {}
-    set drc NA; set ant NA
+    # moi lan kiem xoa marker cu truoc, de khong dem lan marker cua lan kiem khac
+    set drc NA; set ant NA; set conn NA
+    catch { delete_markers -all }
     catch { check_drc -out_file $R/drc_$stage.rpt; set drc [llength [get_db markers]] }
     catch { delete_markers -all }
     catch { check_process_antenna -out_file $R/antenna_$stage.rpt; set ant [llength [get_db markers]] }
-    try_cmd {check_connectivity -out_file $R/conn_$stage.rpt}
+    catch { delete_markers -all }
+    catch { check_connectivity -out_file $R/conn_$stage.rpt; set conn [llength [get_db markers]] }
     try_cmd {check_filler -out_file $R/filler_$stage.rpt}
-    lappend kv drc_markers $drc antenna_markers $ant
+    lappend kv drc_markers $drc antenna_markers $ant conn_markers $conn
     metric_write ${stage}_checks $kv
 }

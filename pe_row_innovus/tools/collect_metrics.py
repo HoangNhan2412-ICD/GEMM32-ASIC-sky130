@@ -167,7 +167,7 @@ COLS = [("stage", "giai đoạn"), ("clk_period_ns", "T (ns)"),
         ("n_reg", "flop"), ("n_icg", "ICG"), ("n_clkbuf", "buf clock"), ("n_decap", "decap"),
         ("wirelength", "dây (um)"),
         ("p_total", "P tổng (mW)"), ("p_clock", "P clock (mW)"), ("p_leakage", "P rò (mW)"),
-        ("pJ_per_MAC", "pJ/MAC"), ("drc_markers", "DRC"), ("antenna_markers", "antenna")]
+        ("pJ_per_MAC", "pJ/MAC"), ("drc_markers", "DRC"), ("antenna_markers", "antenna"), ("conn_markers", "hở nối")]
 DELTA = ["area_func", "area_core", "p_total", "p_clock", "p_leakage", "pJ_per_MAC", "wirelength"]
 
 exps = sorted(final, key=lambda k: (k[0], EXP_ORDER.index(k[1]) if k[1] in EXP_ORDER else 99))

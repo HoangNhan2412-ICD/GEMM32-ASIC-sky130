@@ -1,14 +1,15 @@
 `timescale 1ns / 1ps
 `include "gemm_asic_cfg.vh"
 // ---------------------------------------------------------------------------
-// tb_pe_row.v - testbench tạo activity cho ProcessingElementRow (không kiểm đúng sai).
-// Mô phỏng row đúng như khi nằm trong mảng 32x32:
-//   - feature đi vào từ trái mỗi chu kỳ, psum từ row phía trên đi xuống;
-//   - weight của tile kế tiếp được dịch vào chuỗi shift trong N chu kỳ cuối của
-//     tile hiện tại (WOVERLAP=1), rồi i_weight_load chép vào thanh ghi active
-//     ở chu kỳ đầu của tile mới.
-// Cửa sổ đo = toàn bộ phần tính (N_TILES x TILE_M chu kỳ), mỗi chu kỳ 32 MAC.
-// Tham số đổi bằng +define+ / -D (xem run_sim.sh).
+// tb_pe_row.v - activity testbench for ProcessingElementRow (no checking).
+// Drives the row the way it runs inside the 32x32 array:
+//   - one feature per cycle from the left, psum from the row above;
+//   - the next tile's weights shift into the shift chain during the last N
+//     compute cycles of the current tile (WOVERLAP=1), then i_weight_load
+//     copies them into the active register at the first cycle of the new tile.
+// Measured window = all compute cycles (N_TILES x TILE_M), 32 MACs per cycle.
+// VCD is dumped only inside the window; out/window.txt records start/end.
+// Parameters via +define+ (see run_sim.sh).
 // ---------------------------------------------------------------------------
 `ifndef CLK_PERIOD_NS
 `define CLK_PERIOD_NS 10.0
@@ -17,13 +18,13 @@
 `define N_TILES 16
 `endif
 `ifndef TILE_M
-`define TILE_M 64          // số chu kỳ tính mỗi tile (phải >= GEMM_N)
+`define TILE_M 64          // compute cycles per tile (must be >= GEMM_N)
 `endif
 `ifndef WOVERLAP
-`define WOVERLAP 1         // 1: dịch weight tile sau trong lúc tính; 0: một tile cố định
+`define WOVERLAP 1         // 1: shift next tile while computing; 0: one fixed tile
 `endif
 `ifndef DATA_MODE
-`define DATA_MODE 0        // 0: INT8 ngẫu nhiên đều; 1: gần activation thật (30% số 0, |x|<8)
+`define DATA_MODE 0        // 0: uniform random INT8; 1: activation-like (30% zeros, |x|<8)
 `endif
 `ifndef SEED
 `define SEED 12345
@@ -81,14 +82,14 @@ task gen_feature;
     begin
         r = $random(seed);
         if (`DATA_MODE == 1) begin
-            if ((r & 32'h3ff) < 307) f_in = 0;                 // ~30% số 0
+            if ((r & 32'h3ff) < 307) f_in = 0;                 // ~30% zeros
             else                     f_in = {{4{r[11]}}, r[11:8]};  // |x| < 8
         end else
             f_in = r[DW-1:0];
     end
 endtask
 
-// psum từ row phía trên: tổng của các tích phía trên, biên độ vừa phải
+// psum from the row above: moderate magnitude
 task gen_psum;
     begin
         for (j = 0; j < N; j = j + 1) begin
@@ -106,7 +107,7 @@ initial begin
     // reset
     repeat (5) @(negedge clk);
     rst_n = 1'b1;
-    // tile đầu: dịch N chu kỳ rồi load (ngoài cửa sổ đo)
+    // first tile: shift N cycles then load (outside the window)
     repeat (N) begin
         @(negedge clk);
         shift_en = 1'b1;
@@ -118,12 +119,8 @@ initial begin
     @(negedge clk);
     load     = 1'b0;
 
-    // ---- cửa sổ đo: chỉ phần tính ----
+    // ---- measured window: compute only ----
     t_start = $realtime;
-`ifdef XCELIUM
-    $set_toggle_region(tb.dut);
-    $toggle_start;
-`endif
     $dumpfile(`VCD_FILE);
     $dumpvars(0, tb.dut);
 
@@ -140,10 +137,6 @@ initial begin
     @(negedge clk);
     t_end = $realtime;
 
-`ifdef XCELIUM
-    $toggle_stop;
-    $toggle_report("out/pe_row.saif", 1.0e-12, "tb.dut");
-`endif
     $dumpflush;
     fd = $fopen("out/window.txt", "w");
     $fdisplay(fd, "start_ns=%0.3f", t_start);

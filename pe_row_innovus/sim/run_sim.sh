@@ -14,7 +14,7 @@ done
 
 if command -v xrun >/dev/null 2>&1; then
     XD=""; for d in $DEFS; do XD="$XD +define+$d"; done
-    xrun -64bit -access +rwc -timescale 1ns/1ps +define+XCELIUM $XD \
+    xrun -64bit -access +rwc -timescale 1ns/1ps $XD \
          -incdir ../rtl ../rtl/PE.v ../rtl/PE_row.v tb_pe_row.v -l out/xrun.log
 elif command -v iverilog >/dev/null 2>&1; then
     ID=""; for d in $DEFS; do ID="$ID -D$d"; done

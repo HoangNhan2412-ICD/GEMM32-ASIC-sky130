@@ -65,7 +65,7 @@ Chúng được chạy giống nhau ở mọi thí nghiệm, sau bước route. 
 | Đường dẫn | Là gì |
 |---|---|
 | `env.tcl` | **Chỗ duy nhất phải điền**: đường dẫn lib, LEF, QRC, tên cell, lớp kim loại |
-| `sim/tb_pe_row.v`, `sim/run_sim.sh` | Testbench tạo activity (VCD, và SAIF nếu dùng xrun) |
+| `sim/tb_pe_row.v`, `sim/run_sim.sh` | Testbench tạo activity (VCD, chỉ trong cửa sổ tính) |
 | `scripts/exp.tcl` | Danh sách thí nghiệm và công tắc của từng cái |
 | `scripts/genus/syn.tcl` | Synthesis |
 | `scripts/innovus/01..08_*.tcl` | init, floorplan, powerplan, place, CTS, route, finishing (lab 10), signoff |

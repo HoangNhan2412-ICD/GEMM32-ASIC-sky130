@@ -10,7 +10,9 @@ export EXP=${1:-base}
 export PDK=${PDK:-tsmc18}            # tsmc18 (env.tcl) hoặc gpdk045 (env_gpdk045.tcl)
 export CLK_PERIOD=${CLK_PERIOD:-10.0}
 INNOVUS_OPTS=${INNOVUS_OPTS:-"-stylus -no_gui"}   # bản cũ dùng: INNOVUS_OPTS="-stylus -nowin"
-L=$ROOT/runs/$PDK/$EXP/log
+RUNNAME=$EXP; [ "${ACT_MAP:-0}" = "1" ] && RUNNAME=${EXP}_am   # ACT_MAP=1: activity anh xa tu RTL
+export ACT_MAP=${ACT_MAP:-0}
+L=$ROOT/runs/$PDK/$RUNNAME/log
 mkdir -p "$L"
 
 if [ ! -f "$ROOT/sim/out/window.txt" ] || ! grep -q "clk_period_ns=$(printf %.4f "$CLK_PERIOD")" "$ROOT/sim/out/window.txt"; then
@@ -23,7 +25,7 @@ SF=$((10#${START_FROM:-1})); ST=$((10#${STOP_AFTER:-8}))
 export START_FROM=$SF STOP_AFTER=$ST
 echo "== $PDK/$EXP: Innovus chạy từ bước $SF tới bước $ST"
 
-cd "$ROOT/runs/$PDK/$EXP"      # file tạm của tool nằm trong thư mục run
+cd "$ROOT/runs/$PDK/$RUNNAME"      # file tạm của tool nằm trong thư mục run
 if [ "$SF" = "1" ]; then
     echo "== $PDK/$EXP: Genus";   genus -no_gui -files "$ROOT/scripts/genus/syn.tcl" -log "$L/genus"
 else
@@ -33,7 +35,7 @@ echo "== $EXP: Innovus"; innovus $INNOVUS_OPTS -files "$ROOT/scripts/innovus/run
 
 # lệnh nào lệch version đều có dòng WARNING_TRY trong log
 # (chỉ lấy dòng do script in ra, bỏ các dòng Innovus chép lại mã nguồn)
-PAT='^(\[[^]]*\][[:space:]]*)?(WARNING_(TRY|SKIP)|ERROR_STAGE|CTS):'
+PAT='^(\[[^]]*\][[:space:]]*)?(WARNING_(TRY|SKIP)|ERROR_STAGE|CTS|ACT_MAP|ACT):'
 GL=$(ls -t "$L"/genus.log* 2>/dev/null | head -1); IL=$(ls -t "$L"/innovus.log* 2>/dev/null | grep -v logv | head -1)
 grep -h -E -A1 "$PAT" $GL $IL 2>/dev/null | grep -v '^--$' > "$L/warnings_try_skip.txt" || true
 echo "== $EXP: $(grep -c -E "$PAT" "$L/warnings_try_skip.txt" || true) WARNING_TRY/SKIP, xem $L/warnings_try_skip.txt"

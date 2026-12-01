@@ -12,7 +12,11 @@ if {![file exists [file join $ROOT $ENV_FILE]]} { puts "ERROR: khong co $ENV_FIL
 source [file join $ROOT $ENV_FILE]
 source [file join $ROOT scripts exp.tcl]
 
-set RUN [file join $ROOT runs $PDK_TAG $EXP]
+# ACT_MAP=1: Genus doc VCD o muc RTL (ten khop 100%), anh xa sang netlist, ghi SAIF cho Innovus.
+# Chay vao thu muc rieng <exp>_am de so voi ban cu.
+set ACT_MAP [expr {[info exists ::env(ACT_MAP)] ? $::env(ACT_MAP) : 0}]
+set RUN_NAME [expr {$ACT_MAP ? "${EXP}_am" : $EXP}]
+set RUN [file join $ROOT runs $PDK_TAG $RUN_NAME]
 foreach d {syn db rpt out metrics log} { file mkdir [file join $RUN $d] }
 
 # Chay mot lenh; loi thi in WARNING_TRY roi di tiep (lenh lech version khong lam dung flow).

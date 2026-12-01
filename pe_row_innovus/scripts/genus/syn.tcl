@@ -33,6 +33,33 @@ check_design -unresolved
 gen_sdc [file join $RUN syn input.sdc]
 read_sdc [file join $RUN syn input.sdc]
 
+# ---- activity theo ten RTL (ACT_MAP=1) ----------------------------------------
+# Doc VCD khi thiet ke con o muc RTL nen ten thanh ghi khop het; Genus/Joules giu
+# anh xa RTL -> cong qua tong hop (RTLStim2Gate), sau syn_opt ghi SAIF theo ten netlist.
+proc act_window_genus {} {
+    set t0 ""; set t1 ""
+    set w [file join $::ROOT sim out window.txt]
+    if {[file exists $w]} {
+        set f [open $w]
+        foreach l [split [read $f] \n] {
+            regexp {^start_ns=([0-9.]+)} $l -> t0
+            regexp {^end_ns=([0-9.]+)} $l -> t1
+        }
+        close $f
+    }
+    return [list $t0 $t1]
+}
+set GATE_SAIF [file join $RUN syn activity_gate.saif]
+if {$ACT_MAP} {
+    catch { puts "STIM_ATTRS: [get_db attributes *stim*]" }
+    catch { puts "STIM_ATTRS: [get_db attributes *rtl*stim*]" }
+    lassign [act_window_genus] t0 t1
+    set R0 [file join $RUN rpt]
+    if {![try_cmd {read_stimulus -file $ACT_VCD -dut_instance tb.dut -start ${t0}ns -end ${t1}ns -dump_auto_mapping -report_missing_signals design -out $R0/stim_missing_rtl.rpt}]} {
+        try_cmd {read_stimulus -file $ACT_VCD -dut_instance tb.dut}
+    }
+}
+
 # ---- ky thuat theo thi nghiem -------------------------------------------------
 if {$K(CG)} {
     set_db lp_insert_clock_gating true
@@ -61,7 +88,7 @@ proc read_activity_genus {} {
     return 0
 }
 if {$K(ACT)} {
-    read_activity_genus
+    if {!$ACT_MAP} { read_activity_genus }
     try_cmd {set_db design_power_effort high}
     try_cmd {set_db opt_leakage_to_dynamic_ratio 0.5}
 }
@@ -72,7 +99,18 @@ syn_map
 syn_opt
 
 # cong suat bao bang CUNG file activity cho moi thi nghiem (doc sau toi uu neu khong phai "act")
-if {!$K(ACT)} { read_activity_genus }
+if {!$K(ACT) && !$ACT_MAP} { read_activity_genus }
+
+# ACT_MAP: ghi SAIF theo ten netlist cho Innovus (thu vai cu phap)
+if {$ACT_MAP} {
+    catch { write_saif -help }
+    set ok 0
+    foreach c {{write_saif -output $GATE_SAIF} {write_saif $GATE_SAIF} {write_saif > $GATE_SAIF}} {
+        file delete -force $GATE_SAIF
+        if {[try_cmd $c] && [file exists $GATE_SAIF] && [file size $GATE_SAIF] > 100} { set ok 1; break }
+    }
+    puts "ACT_MAP: SAIF cong [expr {$ok ? "OK $GATE_SAIF ([file size $GATE_SAIF] byte)" : "KHONG GHI DUOC"}]"
+}
 
 set R [file join $RUN rpt]
 report_timing -max_paths 5      > $R/syn_timing.rpt

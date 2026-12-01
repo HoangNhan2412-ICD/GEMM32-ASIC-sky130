@@ -22,6 +22,13 @@ proc act_window {} {
 proc load_activity {} {
     global ACT_VCD ACT_SAIF ACT_SCOPE
     if {$::ACT_LOADED} { return 1 }
+    # SAIF do Genus ghi theo ten netlist (ACT_MAP=1): uu tien vi khop gan het net
+    set gs [file join $::RUN syn activity_gate.saif]
+    if {[file exists $gs]} {
+        foreach c {{read_activity_file -format SAIF $gs} {read_activity_file -format SAIF -scope $::DESIGN $gs}} {
+            if {[try_cmd $c]} { set ::ACT_LOADED 1; puts "ACT: dung SAIF cong tu Genus"; return 1 }
+        }
+    }
     if {[file exists $ACT_SAIF] && [try_cmd {read_activity_file -format SAIF -scope $ACT_SCOPE $ACT_SAIF}]} {
         set ::ACT_LOADED 1; return 1
     }

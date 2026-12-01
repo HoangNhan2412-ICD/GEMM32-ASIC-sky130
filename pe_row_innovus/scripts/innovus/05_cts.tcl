@@ -22,7 +22,7 @@ proc run_cts_cmd {} {
 if {$K(CCOPT)} {
     try_cmd {set_db opt_useful_skew true}
     try_cmd {set_db cts_use_inverters true}            ;# inverter clock: it tu hon buffer
-    try_cmd {set_db cts_target_max_transition_clock_tree [expr {0.10*$CLK_PERIOD}]}
+    if {![try_cmd {set_db cts_target_max_transition_time [expr {0.10*$CLK_PERIOD}]}]} { try_cmd {set_db cts_target_max_transition_clock_tree [expr {0.10*$CLK_PERIOD}]} }
 } else {
     # base: khong useful skew, giong CTS + resizer cua OpenLane
     try_cmd {set_db opt_useful_skew false}

@@ -25,7 +25,11 @@ SF=$((10#${START_FROM:-1})); ST=$((10#${STOP_AFTER:-8}))
 export START_FROM=$SF STOP_AFTER=$ST
 echo "== $PDK/$EXP: Innovus chạy từ bước $SF tới bước $ST"
 
-cd "$ROOT/runs/$PDK/$RUNNAME"      # file tạm của tool nằm trong thư mục run
+# file tạm lớn của tool (timing graph...) ghi ra /tmp, không tính vào hạn mức dung lượng của tài khoản
+export TMPDIR=/tmp/${USER}_pe_row_$$
+mkdir -p "$TMPDIR"
+trap 'rm -rf "$TMPDIR"' EXIT
+cd "$ROOT/runs/$PDK/$RUNNAME"
 if [ "$SF" = "1" ]; then
     echo "== $PDK/$EXP: Genus";   genus -no_gui -files "$ROOT/scripts/genus/syn.tcl" -log "$L/genus"
 else

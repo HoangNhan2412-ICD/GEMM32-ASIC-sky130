@@ -101,11 +101,11 @@ syn_opt
 # cong suat bao bang CUNG file activity cho moi thi nghiem (doc sau toi uu neu khong phai "act")
 if {!$K(ACT) && !$ACT_MAP} { read_activity_genus }
 
-# ACT_MAP: ghi SAIF theo ten netlist cho Innovus (thu vai cu phap)
+# ACT_MAP: ghi SAIF theo ten netlist cho Innovus (Genus 25: write_saif [design] > file;
+# khong dung -computed: chi ghi flop + chan vao, mach to hop de Innovus tu lan truyen)
 if {$ACT_MAP} {
-    catch { write_saif -help }
     set ok 0
-    foreach c {{write_saif -output $GATE_SAIF} {write_saif $GATE_SAIF} {write_saif > $GATE_SAIF}} {
+    foreach c {{write_saif > $GATE_SAIF} {write_saif $DESIGN > $GATE_SAIF}} {
         file delete -force $GATE_SAIF
         if {[try_cmd $c] && [file exists $GATE_SAIF] && [file size $GATE_SAIF] > 100} { set ok 1; break }
     }

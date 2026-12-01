@@ -137,10 +137,21 @@ for r in rows:
             keys.append(k)
 
 
+def exp_core(e):
+    """base_am -> (base, _am): thi nghiem chay voi activity anh xa tu RTL dat ten <exp>_am"""
+    return (e[:-3], "_am") if e.endswith("_am") else (e, "")
+
+
+def base_of(pdk, e):
+    return (pdk, "base" + exp_core(e)[1])
+
+
 def sort_key(r):
     e = r.get("exp", "")
+    sfx = exp_core(e)[1]
+    e = exp_core(e)[0]
     s = r.get("stage", "")
-    return (r.get("pdk", ""), EXP_ORDER.index(e) if e in EXP_ORDER else 99, e,
+    return (r.get("pdk", ""), sfx, EXP_ORDER.index(e) if e in EXP_ORDER else 99, e,
             STAGE_ORDER.index(s) if s in STAGE_ORDER else 99)
 
 
@@ -170,13 +181,14 @@ COLS = [("stage", "giai đoạn"), ("clk_period_ns", "T (ns)"),
         ("pJ_per_MAC", "pJ/MAC"), ("drc_markers", "DRC"), ("antenna_markers", "antenna"), ("conn_markers", "hở nối")]
 DELTA = ["area_func", "area_core", "p_total", "p_clock", "p_leakage", "pJ_per_MAC", "wirelength"]
 
-exps = sorted(final, key=lambda k: (k[0], EXP_ORDER.index(k[1]) if k[1] in EXP_ORDER else 99))
+exps = sorted(final, key=lambda k: (k[0], exp_core(k[1])[1],
+                                    EXP_ORDER.index(exp_core(k[1])[0]) if exp_core(k[1])[0] in EXP_ORDER else 99))
 with open(os.path.join(ROOT, "results", "summary.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["pdk", "exp"] + [c for c, _ in COLS] + ["d_" + c + "_pct" for c in DELTA])
     for e in exps:
         r = final[e]
-        base = final.get((e[0], "base"))
+        base = final.get(base_of(e[0], e[1]))
         deltas = []
         for c in DELTA:
             a, b = fnum(r.get(c)), fnum(base.get(c)) if base else None
@@ -192,16 +204,17 @@ def show(v):
 
 
 lines = ["# Kết quả các thí nghiệm PE row", "",
-         "Số ở giai đoạn muộn nhất đã chạy của mỗi thí nghiệm. % trong ngoặc là so với base (âm = giảm).", ""]
+         "Số ở giai đoạn muộn nhất đã chạy của mỗi thí nghiệm. % trong ngoặc là so với base cùng PDK (âm = giảm).",
+         "Tên có đuôi _am: activity ánh xạ từ RTL (SAIF từ Genus), so với base_am.", ""]
 lines.append("| pdk | exp | " + " | ".join(h for _, h in COLS) + " |")
 lines.append("|---" * (len(COLS) + 2) + "|")
 for e in exps:
     r = final[e]
-    base = final.get((e[0], "base"))
+    base = final.get(base_of(e[0], e[1]))
     cells = []
     for c, _ in COLS:
         s = show(r.get(c))
-        if c in DELTA and base and e[1] != "base":
+        if c in DELTA and base and exp_core(e[1])[0] != "base":
             a, b = fnum(r.get(c)), fnum(base.get(c))
             if a is not None and b:
                 s += " (%+.1f%%)" % (100.0 * (a - b) / b)

@@ -33,6 +33,12 @@ else
 fi
 echo "== $EXP: Innovus"; innovus $INNOVUS_OPTS -files "$ROOT/scripts/innovus/run_pnr.tcl" -log "$L/innovus" || echo "!! Innovus dừng vì lỗi, xem ERROR_STAGE trong log"
 
+# dọn bớt dung lượng của lần chạy này (giữ db 04, 05, 08); KEEP_ALL_DB=1 để giữ hết
+if [ "${KEEP_ALL_DB:-0}" != "1" ]; then
+    rm -rf "$ROOT/runs/$PDK/$RUNNAME"/innovus_temp_* "$ROOT/runs/$PDK/$RUNNAME"/genus_temp_* \
+           "$ROOT/runs/$PDK/$RUNNAME"/db/0[12367]_*.db 2>/dev/null
+fi
+
 # lệnh nào lệch version đều có dòng WARNING_TRY trong log
 # (chỉ lấy dòng do script in ra, bỏ các dòng Innovus chép lại mã nguồn)
 PAT='^(\[[^]]*\][[:space:]]*)?(WARNING_(TRY|SKIP)|ERROR_STAGE|CTS|ACT_MAP|ACT):'

@@ -43,7 +43,11 @@ foreach pnr_stg $PNR_STAGES {
         puts "Sua xong thi chay tiep: START_FROM=$pnr_k ./run_exp.sh $EXP"
         exit 1
     }
-    write_db [file join $RUN db $pnr_stg.db]
+    # ghi db; loi (vd het dung luong dia) thi bao ro va thoat, khong dung o dau nhac @innovus
+    if {[catch {write_db [file join $RUN db $pnr_stg.db]} pnr_err]} {
+        puts "ERROR_STAGE: $pnr_stg ghi db loi (kiem tra dung luong dia: df -h ~): $pnr_err"
+        exit 1
+    }
     incr PNR_RAN
 }
 if {$PNR_RAN == 0} {

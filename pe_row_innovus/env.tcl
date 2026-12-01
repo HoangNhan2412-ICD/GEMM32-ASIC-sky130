@@ -29,6 +29,7 @@ set INPUT_TRANSITION 0.05        ;# ns
 
 # ---- Máy -------------------------------------------------------------------
 set CORES 4
+set PROCESS_NODE 180          ;# tsmc18 = 180 nm
 
 # ---- Thư viện cell chuẩn ---------------------------------------------------
 # tsmc18_1p6m của lab (chỉ ĐỌC, không ghi gì vào thư mục này).

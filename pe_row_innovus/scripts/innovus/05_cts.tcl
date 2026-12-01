@@ -15,8 +15,10 @@ if {$K(CCOPT)} {
     try_cmd {set_db cts_target_max_transition_clock_tree [expr {0.10*$CLK_PERIOD}]}
     ccopt_design
 } else {
+    # chỉ dựng cây clock, không useful skew (bản Stylus 25 không còn "ccopt_design -cts")
     try_cmd {set_db opt_useful_skew false}
-    ccopt_design -cts
+    try_cmd {set_db cts_opt_useful_skew false}
+    if {![try_cmd {clock_design}]} { ccopt_design }
 }
 opt_design -post_cts
 opt_design -post_cts -hold

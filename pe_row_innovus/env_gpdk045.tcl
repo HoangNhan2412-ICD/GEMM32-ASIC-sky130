@@ -29,6 +29,7 @@ set INPUT_TRANSITION 0.05        ;# ns
 
 # ---- Máy -------------------------------------------------------------------
 set CORES 4
+set PROCESS_NODE 45           ;# GPDK045 = 45 nm
 
 # ---- Thư viện cell chuẩn ---------------------------------------------------
 # GPDK045 trên server (chỉ ĐỌC). Bộ này chỉ có LEF + 3 lib: không có QRC/captable

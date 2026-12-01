@@ -62,8 +62,11 @@ proc inv_metrics {stage} {
     set kv {}
 
     # --- timing: WNS theo từng view (ns) ---
+    set views {}
+    catch { set views [get_db analysis_views .name] }
     foreach {tag view early} {setup_tt v_tt 0 setup_ss v_ss 0 hold_tt v_tt 1 hold_ff v_ff 1} {
         set s NA
+        if {[llength $views] > 0 && [lsearch -exact $views $view] < 0} { lappend kv wns_$tag NA; continue }
         catch {
             set opt [expr {$early ? "-early" : "-late"}]
             set p [report_timing -collection -max_paths 1 $opt -view $view]

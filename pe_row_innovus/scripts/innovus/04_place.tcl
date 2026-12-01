@@ -1,5 +1,6 @@
 # 04_place.tcl - đặt cell + tối ưu trước CTS
 try_cmd {set_db place_global_timing_driven true}
+try_cmd {set_db place_global_reorder_scan false}   ;# không có scan chain
 try_cmd {set_db place_global_cong_effort auto}
 try_cmd {set_db place_global_max_density $PLACE_DENSITY}   ;# OL: PL_TARGET_DENSITY
 place_opt_design

@@ -2,6 +2,7 @@
 # Chạy một thí nghiệm từ RTL tới signoff: Genus -> Innovus -> gom metric.
 #   CLK_PERIOD=10.0 ./run_exp.sh base
 #   CLK_PERIOD=10.0 STOP_AFTER=05 ./run_exp.sh cg     (chỉ tới CTS)
+#   START_FROM=05 ./run_exp.sh base                  (chạy tiếp từ CTS, dùng db bước 04)
 # Tên thí nghiệm: base cg mbff mvt cts act dens decapir combo (xem scripts/exp.tcl)
 set -e
 ROOT=$(cd "$(dirname "$0")" && pwd)
@@ -18,7 +19,11 @@ if [ ! -f "$ROOT/sim/out/window.txt" ] || ! grep -q "clk_period_ns=$(printf %.4f
 fi
 
 cd "$ROOT/runs/$PDK/$EXP"      # file tạm của tool nằm trong thư mục run
-echo "== $PDK/$EXP: Genus";   genus -no_gui -files "$ROOT/scripts/genus/syn.tcl" -log "$L/genus"
+if [ "${START_FROM:-01}" = "01" ]; then
+    echo "== $PDK/$EXP: Genus";   genus -no_gui -files "$ROOT/scripts/genus/syn.tcl" -log "$L/genus"
+else
+    echo "== $PDK/$EXP: bỏ Genus, Innovus chạy tiếp từ bước $START_FROM"
+fi
 echo "== $EXP: Innovus"; innovus $INNOVUS_OPTS -files "$ROOT/scripts/innovus/run_pnr.tcl" -log "$L/innovus"
 
 # lệnh nào lệch version đều có dòng WARNING_TRY trong log

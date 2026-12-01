@@ -47,7 +47,7 @@ try_cmd {connect_global_net $GND_NET -type tie_lo -inst_base_name *}
 # phân tích timing kiểu OCV có CPPR, giống signoff thật
 try_cmd {set_db timing_analysis_type ocv}
 try_cmd {set_db timing_analysis_cppr both}
-try_cmd {set_db design_process_node 45}
+try_cmd {set_db design_process_node $PROCESS_NODE}
 foreach c $DONT_USE { try_cmd {set_db [get_db base_cells $c] .dont_use true} }
 if {$ROUTE_TOP_LAYER ne ""}    { try_cmd {set_db design_top_routing_layer $ROUTE_TOP_LAYER} }
 if {$ROUTE_BOTTOM_LAYER ne ""} { try_cmd {set_db design_bottom_routing_layer $ROUTE_BOTTOM_LAYER} }

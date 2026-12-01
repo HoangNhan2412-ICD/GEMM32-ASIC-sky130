@@ -164,7 +164,7 @@ for r in rows:
 COLS = [("stage", "giai đoạn"), ("clk_period_ns", "T (ns)"),
         ("wns_setup_tt", "setup TT"), ("wns_setup_ss", "setup SS"), ("wns_hold_ff", "hold FF"),
         ("area_func", "DT chức năng (um2)"), ("area_core", "DT core (um2)"),
-        ("n_reg", "flop"), ("n_icg", "ICG"), ("n_clkbuf", "buf clock"), ("n_decap", "decap"),
+        ("n_reg", "flop"), ("n_icg", "ICG"), ("n_clktree", "cell cây clock"), ("n_clkbuf", "cell CLKBUF*"), ("n_decap", "decap"),
         ("wirelength", "dây (um)"),
         ("p_total", "P tổng (mW)"), ("p_clock", "P clock (mW)"), ("p_leakage", "P rò (mW)"),
         ("pJ_per_MAC", "pJ/MAC"), ("drc_markers", "DRC"), ("antenna_markers", "antenna"), ("conn_markers", "hở nối")]

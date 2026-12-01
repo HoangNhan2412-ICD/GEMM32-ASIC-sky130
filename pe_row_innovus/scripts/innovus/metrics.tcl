@@ -100,6 +100,18 @@ proc inv_metrics {stage} {
     set nreg NA
     catch { set nreg [sizeof_collection [all_registers]] }
     lappend kv n_reg $nreg
+    # cell cua cay clock that: cell lai net clock (khong tinh buffer sua hold, du ten CLKBUF*)
+    set nct NA
+    catch {
+        set ct {}
+        foreach n [get_db nets -if {.is_clock==true}] {
+            foreach i [get_db $n .drivers.inst] {
+                if {$i ne "" && ![get_db $i .base_cell.is_sequential]} { lappend ct $i }
+            }
+        }
+        set nct [llength [lsort -unique $ct]]
+    }
+    lappend kv n_clktree $nct
 
     # --- core/die ---
     set core NA; set die NA

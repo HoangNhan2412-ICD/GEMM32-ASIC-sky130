@@ -25,11 +25,13 @@ SF=$((10#${START_FROM:-1})); ST=$((10#${STOP_AFTER:-8}))
 export START_FROM=$SF STOP_AFTER=$ST
 echo "== $PDK/$EXP: Innovus chạy từ bước $SF tới bước $ST"
 
-# file tạm lớn của tool (timing graph...) ghi ra /tmp, không tính vào hạn mức dung lượng của tài khoản
+# Genus/Innovus tạo thư mục tạm lớn (innovus_temp_*, timing graph...) ngay trong thư mục đang
+# đứng, không theo TMPDIR. Nên chạy tool từ một thư mục làm việc trong /tmp (không tính vào hạn
+# mức dung lượng của tài khoản). Mọi kết quả vẫn ghi vào runs/ vì script dùng đường dẫn tuyệt đối.
 export TMPDIR=/tmp/${USER}_pe_row_$$
 mkdir -p "$TMPDIR"
 trap 'rm -rf "$TMPDIR"' EXIT
-cd "$ROOT/runs/$PDK/$RUNNAME"
+cd "$TMPDIR"
 if [ "$SF" = "1" ]; then
     echo "== $PDK/$EXP: Genus";   genus -no_gui -files "$ROOT/scripts/genus/syn.tcl" -log "$L/genus"
 else

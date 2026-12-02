@@ -1,0 +1,6 @@
+exp=act
+pdk=tsmc18
+stage=syn
+clk_period_ns=10.0
+n_insts=8672
+n_seq=2616

@@ -1,0 +1,6 @@
+exp=base
+pdk=tsmc18
+stage=route_checks
+clk_period_ns=10.0
+drc_markers=116
+antenna_markers=0

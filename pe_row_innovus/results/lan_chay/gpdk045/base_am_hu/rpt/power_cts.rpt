@@ -1,0 +1,100 @@
+*----------------------------------------------------------------------------------------
+*	Innovus 25.12-s079_1 (64bit) 11/18/2025 12:56 (Linux 4.18.0-305.el8.x86_64)
+*	
+*
+* 	Date & Time:	2026-Dec-02 15:20:14 (2026-Dec-02 08:20:14 GMT)
+*
+*----------------------------------------------------------------------------------------
+*
+*	Design: ProcessingElementRow
+*
+*	Liberty Libraries used: 
+*	        v_tt: /data/loadtest-eda-design/INNOVUS/DESIGN/GPDK/LIBS/GPDK045/timing/typical.lib
+*
+*	Power Domain used: 
+*              Rail:        VDD      Voltage:        1.2 
+*
+*       Power View : v_tt
+*
+*       User-Defined Activity : N.A.
+*
+*	Switching Activity File used: 
+*	        /home/student_tresemi41/PE_ROW_testing/gemm_repo/pe_row_innovus/runs/gpdk045/base_am_hu/syn/activity_gate.saif
+*
+*            Total Design annotation coverage: 3584/13362 = 26.822332% 
+
+*       Hierarchical Global Activity: N.A.
+*
+*       Global Activity: N.A.
+*
+*       Sequential Element Activity: 0.200000
+*
+*       Primary Input Activity: 0.200000
+*
+*       Default icg ratio: N.A.
+*
+*       Global Comb ClockGate Ratio: N.A.
+*
+*	Power Units = 1mW
+*
+*	Time Units = 1e-09 secs 
+*
+*       report_power -outfile /home/student_tresemi41/PE_ROW_testing/gemm_repo/pe_row_innovus/runs/gpdk045/base_am_hu/rpt/power_cts.rpt -view v_tt
+*
+-----------------------------------------------------------------------------------------
+
+
+Total Power 
+-----------------------------------------------------------------------------------------
+Total Internal Power:        5.23751696 	   66.2712%
+Total Switching Power:       2.66369790 	   33.7042%
+Total Leakage Power:         0.00194163 	    0.0246%
+Total Power:                 7.90315649 
+-----------------------------------------------------------------------------------------
+
+
+Group                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+Sequential                          3.77       1.042   0.0007746       4.814       60.91 
+Macro                                  0           0           0           0           0 
+IO                                     0           0           0           0           0 
+Combinational                      1.395       1.192    0.001152       2.588       32.75 
+Clock (Combinational)            0.07248      0.4289   1.503e-05      0.5014       6.344 
+Clock (Sequential)                     0           0           0           0           0 
+-----------------------------------------------------------------------------------------
+Total                              5.238       2.664    0.001942       7.903         100 
+-----------------------------------------------------------------------------------------
+
+
+Rail                  Voltage   Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+VDD                       1.2      5.238       2.664    0.001942       7.903         100 
+
+
+Clock                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+clk                              0.07248      0.4289   1.503e-05      0.5014       6.344 
+-----------------------------------------------------------------------------------------
+Total (excluding duplicates)     0.07248      0.4289   1.503e-05      0.5014       6.344 
+-----------------------------------------------------------------------------------------
+Clock: clk
+Clock Period: 0.010005 usec 
+Clock Toggle Rate:   199.9024 Mhz 
+Clock Static Probability:  0.5000
+
+
+
+-----------------------------------------------------------------------------------------
+*	Power Distribution Summary: 
+*                Highest Average Power:       CTS_ccl_a_buf_00003 (CLKBUFX16):          0.01906 
+*                Highest Leakage Power:         CTS_ccl_buf_00031 (CLKBUFX20):        1.013e-06 
+*          Total Cap:      7.66914e-11 F
+*          Total instances in design: 10342
+*          Total instances in design with no power:     0
+*          Total instances in design with no activity:     0
+*          Total Fillers and Decap:     0
+-----------------------------------------------------------------------------------------
+

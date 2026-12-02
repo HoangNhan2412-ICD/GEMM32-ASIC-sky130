@@ -1,0 +1,86 @@
+*----------------------------------------------------------------------------------------
+*	Innovus 25.12-s079_1 (64bit) 11/18/2025 12:56 (Linux 4.18.0-305.el8.x86_64)
+*	
+*
+* 	Date & Time:	2026-Dec-02 12:55:36 (2026-Dec-02 05:55:36 GMT)
+*
+*----------------------------------------------------------------------------------------
+*
+*	Design: ProcessingElementRow
+*
+*	Liberty Libraries used: 
+*	        v_tt: /data/loadtest-eda-design/INNOVUS/DESIGN/GPDK/LIBS/GPDK045/timing/typical.lib
+*
+*	Power Domain used: 
+*              Rail:        VDD      Voltage:        1.2 
+*
+*       Power View : v_tt
+*
+*       User-Defined Activity : N.A.
+*
+*	Switching Activity File used: 
+*	        /home/student_tresemi41/PE_ROW_testing/gemm_repo/pe_row_innovus/runs/gpdk045/dens_am/syn/activity_gate.saif
+*
+*            Total Design annotation coverage: 3556/11233 = 31.656727% 
+
+*       Hierarchical Global Activity: N.A.
+*
+*       Global Activity: N.A.
+*
+*       Sequential Element Activity: 0.200000
+*
+*       Primary Input Activity: 0.200000
+*
+*       Default icg ratio: N.A.
+*
+*       Global Comb ClockGate Ratio: N.A.
+*
+*	Power Units = 1mW
+*
+*	Time Units = 1e-09 secs 
+*
+*       report_power -outfile /home/student_tresemi41/PE_ROW_testing/gemm_repo/pe_row_innovus/runs/gpdk045/dens_am/rpt/power_place.rpt -view v_tt
+*
+-----------------------------------------------------------------------------------------
+
+
+Total Power 
+-----------------------------------------------------------------------------------------
+Total Internal Power:        4.80376487 	   69.4929%
+Total Switching Power:       2.10714645 	   30.4827%
+Total Leakage Power:         0.00168269 	    0.0243%
+Total Power:                 6.91259401 
+-----------------------------------------------------------------------------------------
+
+
+Group                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+Sequential                         3.775       1.177   0.0007746       4.953       71.65 
+Macro                                  0           0           0           0           0 
+IO                                     0           0           0           0           0 
+Combinational                      1.029      0.9297    0.000908        1.96       28.35 
+Clock (Combinational)                  0           0           0           0           0 
+Clock (Sequential)                     0           0           0           0           0 
+-----------------------------------------------------------------------------------------
+Total                              4.804       2.107    0.001683       6.913         100 
+-----------------------------------------------------------------------------------------
+
+
+Rail                  Voltage   Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+VDD                       1.2      4.804       2.107    0.001683       6.913         100 
+
+
+-----------------------------------------------------------------------------------------
+*	Power Distribution Summary: 
+*                Highest Average Power: g_pe_column[2].u_processing_element_o_partial_sum_reg[10] (DFFQX1):         0.002926 
+*                Highest Leakage Power: g_pe_column[0].u_processing_element_r_weight_shift_reg[0] (SDFFRHQX1):        4.804e-07 
+*          Total Cap:      7.05266e-11 F
+*          Total instances in design:  8213
+*          Total instances in design with no power:     0
+*          Total instances in design with no activity:     0
+*          Total Fillers and Decap:     0
+-----------------------------------------------------------------------------------------
+

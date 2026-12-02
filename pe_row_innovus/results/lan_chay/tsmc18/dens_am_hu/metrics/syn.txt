@@ -1,0 +1,6 @@
+exp=dens
+pdk=tsmc18
+stage=syn
+clk_period_ns=10.0
+n_insts=9729
+n_seq=2616

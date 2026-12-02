@@ -1,0 +1,87 @@
+*----------------------------------------------------------------------------------------
+*	Innovus 25.12-s079_1 (64bit) 11/18/2025 12:56 (Linux 4.18.0-305.el8.x86_64)
+*	
+*
+* 	Date & Time:	2026-Dec-01 16:17:31 (2026-Dec-01 09:17:31 GMT)
+*
+*----------------------------------------------------------------------------------------
+*
+*	Design: ProcessingElementRow
+*
+*	Liberty Libraries used: 
+*	        v_ss: /home/student_tresemi41/data_workspace/lab1_import/pdks/tsmc18_1p6m/timing_models/slow.lib
+*
+*	Power Domain used: 
+*              Rail:        VDD      Voltage:       1.62 
+*
+*       Power View : v_ss
+*
+*       User-Defined Activity : N.A.
+*
+*	Switching Activity File used: 
+*	        /home/student_tresemi41/PE_ROW_testing/gemm_repo/pe_row_innovus/sim/out/pe_row.vcd
+*                    Vcd Window used(Start Time, Stop Time):  (390.000000,10640.000000) 
+*                     Vcd Scale Factor: 1 
+* *                    Design annotation coverage: 2116/11988 = 17.651% 
+*
+*       Hierarchical Global Activity: N.A.
+*
+*       Global Activity: N.A.
+*
+*       Sequential Element Activity: 0.200000
+*
+*       Primary Input Activity: 0.200000
+*
+*       Default icg ratio: N.A.
+*
+*       Global Comb ClockGate Ratio: N.A.
+*
+*	Power Units = 1mW
+*
+*	Time Units = 1e-09 secs 
+*
+*       report_power -outfile /home/student_tresemi41/PE_ROW_testing/gemm_repo/pe_row_innovus/runs/tsmc18/dens/rpt/power_place.rpt -view v_ss
+*
+-----------------------------------------------------------------------------------------
+
+
+Total Power 
+-----------------------------------------------------------------------------------------
+Total Internal Power:       34.64796778 	   77.8377%
+Total Switching Power:       9.85188440 	   22.1326%
+Total Leakage Power:         0.01323983 	    0.0297%
+Total Power:                44.51309201 
+-----------------------------------------------------------------------------------------
+
+
+Group                           Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+Sequential                         20.79       3.453    0.005179       24.25       54.48 
+Macro                                  0           0           0           0           0 
+IO                                     0           0           0           0           0 
+Combinational                      13.85       6.399    0.008061       20.26       45.52 
+Clock (Combinational)                  0           0           0           0           0 
+Clock (Sequential)                     0           0           0           0           0 
+-----------------------------------------------------------------------------------------
+Total                              34.65       9.852     0.01324       44.51         100 
+-----------------------------------------------------------------------------------------
+
+
+Rail                  Voltage   Internal   Switching     Leakage       Total  Percentage 
+                                Power      Power         Power         Power  (%)        
+-----------------------------------------------------------------------------------------
+VDD                      1.62      34.65       9.852     0.01324       44.51         100 
+
+
+-----------------------------------------------------------------------------------------
+*	Power Distribution Summary: 
+*                Highest Average Power:                     g6411 (CMPR42X1):          0.04342 
+*                Highest Leakage Power:                     g6411 (CMPR42X1):        5.452e-06 
+*          Total Cap:      1.66329e-10 F
+*          Total instances in design:  9641
+*          Total instances in design with no power:     0
+*          Total instances in design with no activity:     0
+*          Total Fillers and Decap:     0
+-----------------------------------------------------------------------------------------
+

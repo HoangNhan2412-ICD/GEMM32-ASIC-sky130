@@ -1,0 +1,7 @@
+exp=base
+pdk=tsmc18
+stage=finish_checks
+clk_period_ns=10.0
+drc_markers=0
+antenna_markers=0
+conn_markers=54

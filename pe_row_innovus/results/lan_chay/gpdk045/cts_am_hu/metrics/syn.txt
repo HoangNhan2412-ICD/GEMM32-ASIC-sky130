@@ -1,0 +1,6 @@
+exp=cts
+pdk=gpdk045
+stage=syn
+clk_period_ns=10.0
+n_insts=8000
+n_seq=2616

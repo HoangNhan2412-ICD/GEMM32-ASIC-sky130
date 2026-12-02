@@ -22,7 +22,7 @@ for f in "$R"/rpt/signoff_setup_v_*.rpt "$R"/rpt/signoff_hold_v_*.rpt; do
 done
 
 line "cong suat ($R/rpt/power_signoff.rpt)"
-grep -E 'Power Units|Total (Internal|Switching|Leakage) Power|^Total Power' "$R/rpt/power_signoff.rpt" 2>/dev/null
+grep -E 'Power Units|Total (Internal|Switching|Leakage) Power|Total Power:' "$R/rpt/power_signoff.rpt" 2>/dev/null
 
 line "DRC / antenna / noi day (so marker luc signoff)"
 grep -hE '^(drc_markers|antenna_markers|conn_markers)=' "$R"/metrics/signoff_checks.txt 2>/dev/null

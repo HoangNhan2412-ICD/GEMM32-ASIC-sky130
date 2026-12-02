@@ -74,6 +74,9 @@ Chúng được chạy giống nhau ở mọi thí nghiệm, sau bước route. 
 | `user/` | Chỗ để lệnh riêng theo lab nếu lệnh mặc định lệch version |
 | `run_exp.sh`, `run_all.sh` | Chạy một hoặc nhiều thí nghiệm |
 | `tools/collect_metrics.py` | Gom bảng `results/summary.md` |
+| `tools/evidence.sh` | In gọn bằng chứng của một lần chạy (cấu hình, timing, công suất, DRC) để chụp ảnh |
+| `tools/export_results.sh` | Chép metrics, report và log (nén gzip) của mọi lần chạy đã tới signoff vào `results/lan_chay/` để đẩy lên GitHub. Chỉ đọc `runs/`, không lấy db và `out/`, bỏ file trên 5 MB |
+| `results/BAO_CAO.md` | Báo cáo kết quả tối ưu (bản xuất từ báo cáo chính), kèm hình trong `results/hinh/` và bảng số `results/so_sanh_metric.csv` |
 
 ## Chạy
 

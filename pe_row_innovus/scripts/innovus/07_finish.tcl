@@ -1,6 +1,6 @@
 # 07_finish.tcl - chip finishing theo dung thu tu lab 10
 #   1 via nhieu lo  2 gian day  3 lam to day  4 filler/decap
-#   5 sua DRC + timing  6 metal fill  -> sau moi buoc time_design
+#   5 sua DRC + timing  6 metal fill  7 toi uu lai sau fill  -> sau moi buoc time_design
 # Lenh nao o server khac version: chep dung lenh trong lab 10 vao file user/lab10_<buoc>.tcl,
 # script se dung file do thay cho lenh mac dinh.
 proc lab10 {step default_cmds} {
@@ -43,6 +43,7 @@ if {[llength $fill] > 0} { add_fillers -base_cells $fill -prefix FILLER } else {
 # 5. sua DRC roi timing (DRV truoc, roi setup/hold)
 try_cmd {route_eco -fix_drc}
 opt_design -post_route -drv
+hold_opts
 opt_design -post_route -setup -hold
 tcheck eco
 
@@ -53,6 +54,15 @@ if {[llength $FILL_LAYERS] > 0} {
     lab10 fill { {add_metal_fill} }
 }
 tcheck fill
+
+# 7. metal fill them tu dung len day -> hold/setup lech lai. Tinh lai RC co fill
+#    roi toi uu them mot luot (chi sua cho vi pham, khong dung lai layout)
+try_cmd {set_db extract_rc_engine post_route}
+hold_opts
+try_cmd {opt_design -post_route -setup -hold}
+# day moi sinh ra co the cham fill: cat bot fill cho het vi pham khoang cach
+try_cmd {trim_metal_fill}
+tcheck post_fill
 
 inv_metrics finish
 inv_checks finish

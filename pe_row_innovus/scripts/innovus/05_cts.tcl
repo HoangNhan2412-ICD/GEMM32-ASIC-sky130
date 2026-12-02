@@ -30,6 +30,7 @@ if {$K(CCOPT)} {
 set CTS_CMD [run_cts_cmd]
 # clock_opt_design da toi uu setup sau CTS; lenh cu thi phai goi them
 if {$CTS_CMD ne "clock_opt_design"} { opt_design -post_cts }
+hold_opts
 opt_design -post_cts -hold
 try_cmd {report_clock_trees -summary -out_file [file join $RUN rpt cts_trees.rpt]}
 try_cmd {report_skew_groups -summary -out_file [file join $RUN rpt cts_skew.rpt]}

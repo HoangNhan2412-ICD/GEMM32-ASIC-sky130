@@ -9,6 +9,17 @@
 set HERE [file dirname [info script]]
 source [file join $HERE .. common.tcl]
 source [file join $HERE metrics.tcl]
+
+# Tuy chon sua hold, goi truoc moi lan opt_design -hold:
+#   - in ly do tung net khong sua duoc (de doc trong log)
+#   - cho phep doi chut setup lay hold (setup con du nhieu)
+# Ten thuoc tinh khac nhau theo version nen moi dong deu try_cmd.
+proc hold_opts {} {
+    try_cmd {set_db opt_fix_hold_verbose true}
+    try_cmd {set_db opt_fix_hold_allow_setup_tns_degrade true}
+    try_cmd {set_db opt_fix_hold_allow_setup_wns_degrade true}
+    try_cmd {set_db opt_hold_allow_setup_tns_degrade true}
+}
 banner "INNOVUS  EXP=$EXP  period=$CLK_PERIOD ns"
 
 # Chon buoc: so sanh theo SO (05, 5, " 05" deu hieu la buoc 5), in ra de de kiem tra

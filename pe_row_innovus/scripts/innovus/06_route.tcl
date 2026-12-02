@@ -8,6 +8,7 @@ route_design
 
 try_cmd {set_db extract_rc_engine post_route}
 try_cmd {set_db delaycal_enable_si true}
+hold_opts
 opt_design -post_route -setup -hold
 time_design -post_route -report_dir [file join $RUN rpt route_timing]
 time_design -post_route -hold -report_dir [file join $RUN rpt route_timing_hold]

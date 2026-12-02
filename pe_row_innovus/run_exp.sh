@@ -54,4 +54,8 @@ GL=$(ls -t "$L"/genus.log* 2>/dev/null | head -1); IL=$(ls -t "$L"/innovus.log* 
 grep -h -E -A1 "$PAT" $GL $IL 2>/dev/null | grep -v '^--$' > "$L/warnings_try_skip.txt" || true
 echo "== $EXP: $(grep -c -E "$PAT" "$L/warnings_try_skip.txt" || true) WARNING_TRY/SKIP, xem $L/warnings_try_skip.txt"
 echo "== log Innovus mới nhất: $IL"
+# nén (không xóa) file lớn để đỡ hạn mức dung lượng: netlist/DEF/SDF trong out/ và bản log chi tiết
+# *.logv* (bản innovus.log thường vẫn để nguyên để đọc/chụp). Xem lại: zless <file>.gz
+find "$ROOT/runs/$PDK/$RUNNAME/out" -type f ! -name '*.gz' -exec gzip -9 {} + 2>/dev/null || true
+find "$L" -type f -name '*.logv*' ! -name '*.gz' -exec gzip -9 {} + 2>/dev/null || true
 python3 "$ROOT/tools/collect_metrics.py" "$ROOT"

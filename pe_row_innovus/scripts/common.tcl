@@ -16,6 +16,11 @@ source [file join $ROOT scripts exp.tcl]
 # Chay vao thu muc rieng <exp>_am de so voi ban cu.
 set ACT_MAP [expr {[info exists ::env(ACT_MAP)] ? $::env(ACT_MAP) : 0}]
 set RUN_NAME [expr {$ACT_MAP ? "${EXP}_am" : $EXP}]
+# HOLD_UNC_POST=<ns>: sau CTS clock da propagated (skew tinh that), uncertainty hold chi con
+# jitter + margin. Bo trong = giu nguyen CLK_UNCERTAINTY_HOLD o moi buoc (giong OpenLane).
+# Chay vao thu muc rieng <...>_hu de so voi ban giu nguyen.
+set HOLD_UNC_POST [expr {[info exists ::env(HOLD_UNC_POST)] ? [string trim $::env(HOLD_UNC_POST)] : ""}]
+if {$HOLD_UNC_POST ne ""} { append RUN_NAME _hu }
 set RUN [file join $ROOT runs $PDK_TAG $RUN_NAME]
 foreach d {syn db rpt out metrics log} { file mkdir [file join $RUN $d] }
 

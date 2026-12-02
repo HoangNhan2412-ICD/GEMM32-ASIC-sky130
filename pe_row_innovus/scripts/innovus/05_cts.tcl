@@ -28,6 +28,7 @@ if {$K(CCOPT)} {
     try_cmd {set_db opt_useful_skew false}
 }
 set CTS_CMD [run_cts_cmd]
+apply_post_cts_unc
 # clock_opt_design da toi uu setup sau CTS; lenh cu thi phai goi them
 if {$CTS_CMD ne "clock_opt_design"} { opt_design -post_cts }
 hold_opts

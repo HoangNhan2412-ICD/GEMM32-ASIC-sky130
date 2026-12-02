@@ -11,7 +11,8 @@ export PDK=${PDK:-tsmc18}            # tsmc18 (env.tcl) hoặc gpdk045 (env_gpdk
 export CLK_PERIOD=${CLK_PERIOD:-10.0}
 INNOVUS_OPTS=${INNOVUS_OPTS:-"-stylus -no_gui"}   # bản cũ dùng: INNOVUS_OPTS="-stylus -nowin"
 RUNNAME=$EXP; [ "${ACT_MAP:-0}" = "1" ] && RUNNAME=${EXP}_am   # ACT_MAP=1: activity anh xa tu RTL
-export ACT_MAP=${ACT_MAP:-0}
+[ -n "${HOLD_UNC_POST:-}" ] && RUNNAME=${RUNNAME}_hu              # HOLD_UNC_POST=0.10: uncertainty hold sau CTS
+export ACT_MAP=${ACT_MAP:-0} HOLD_UNC_POST=${HOLD_UNC_POST:-}
 L=$ROOT/runs/$PDK/$RUNNAME/log
 mkdir -p "$L"
 
@@ -39,15 +40,16 @@ else
 fi
 echo "== $EXP: Innovus"; innovus $INNOVUS_OPTS -files "$ROOT/scripts/innovus/run_pnr.tcl" -log "$L/innovus" || echo "!! Innovus dừng vì lỗi, xem ERROR_STAGE trong log"
 
-# dọn bớt dung lượng của lần chạy này (giữ db 04, 05, 08); KEEP_ALL_DB=1 để giữ hết
+# dọn bớt dung lượng của lần chạy này: chỉ giữ db 08 (mở xem layout). Log, report, metrics giữ hết.
+# KEEP_ALL_DB=1 để giữ mọi db (cần khi muốn chạy tiếp từ giữa chừng bằng START_FROM)
 if [ "${KEEP_ALL_DB:-0}" != "1" ]; then
     rm -rf "$ROOT/runs/$PDK/$RUNNAME"/innovus_temp_* "$ROOT/runs/$PDK/$RUNNAME"/genus_temp_* \
-           "$ROOT/runs/$PDK/$RUNNAME"/db/0[12367]_*.db 2>/dev/null
+           "$ROOT/runs/$PDK/$RUNNAME"/db/0[1234567]_*.db 2>/dev/null
 fi
 
 # lệnh nào lệch version đều có dòng WARNING_TRY trong log
 # (chỉ lấy dòng do script in ra, bỏ các dòng Innovus chép lại mã nguồn)
-PAT='^(\[[^]]*\][[:space:]]*)?(WARNING_(TRY|SKIP)|ERROR_STAGE|CTS|ACT_MAP|ACT):'
+PAT='^(\[[^]]*\][[:space:]]*)?(WARNING_(TRY|SKIP)|ERROR_STAGE|CTS|ACT_MAP|ACT|HOLD_UNC):'
 GL=$(ls -t "$L"/genus.log* 2>/dev/null | head -1); IL=$(ls -t "$L"/innovus.log* 2>/dev/null | grep -v logv | head -1)
 grep -h -E -A1 "$PAT" $GL $IL 2>/dev/null | grep -v '^--$' > "$L/warnings_try_skip.txt" || true
 echo "== $EXP: $(grep -c -E "$PAT" "$L/warnings_try_skip.txt" || true) WARNING_TRY/SKIP, xem $L/warnings_try_skip.txt"

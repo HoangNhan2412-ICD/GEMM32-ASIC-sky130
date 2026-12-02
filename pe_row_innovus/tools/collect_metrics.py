@@ -138,8 +138,12 @@ for r in rows:
 
 
 def exp_core(e):
-    """base_am -> (base, _am): thi nghiem chay voi activity anh xa tu RTL dat ten <exp>_am"""
-    return (e[:-3], "_am") if e.endswith("_am") else (e, "")
+    """base_am -> (base, _am), cg_am_hu -> (cg, _am_hu). _am: activity anh xa tu RTL;
+    _hu: uncertainty hold sau CTS ha xuong (HOLD_UNC_POST). Moi nhom so voi base cung hau to."""
+    for sfx in ("_am_hu", "_hu", "_am"):
+        if e.endswith(sfx):
+            return (e[:-len(sfx)], sfx)
+    return (e, "")
 
 
 def base_of(pdk, e):
@@ -205,7 +209,8 @@ def show(v):
 
 lines = ["# Kết quả các thí nghiệm PE row", "",
          "Số ở giai đoạn muộn nhất đã chạy của mỗi thí nghiệm. % trong ngoặc là so với base cùng PDK (âm = giảm).",
-         "Tên có đuôi _am: activity ánh xạ từ RTL (SAIF từ Genus), so với base_am.", ""]
+         "Tên có đuôi _am: activity ánh xạ từ RTL (SAIF từ Genus), so với base_am.",
+         "Đuôi _am_hu: như _am nhưng sau CTS uncertainty hold hạ xuống HOLD_UNC_POST, so với base_am_hu.", ""]
 lines.append("| pdk | exp | " + " | ".join(h for _, h in COLS) + " |")
 lines.append("|---" * (len(COLS) + 2) + "|")
 for e in exps:

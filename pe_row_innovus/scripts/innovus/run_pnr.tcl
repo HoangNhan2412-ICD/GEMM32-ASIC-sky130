@@ -20,6 +20,19 @@ proc hold_opts {} {
     try_cmd {set_db opt_fix_hold_allow_setup_wns_degrade true}
     try_cmd {set_db opt_hold_allow_setup_tns_degrade true}
 }
+# Uncertainty hold sau CTS (chi khi co HOLD_UNC_POST). Goi ngay sau CTS va truoc moi buoc sau do
+# (ke ca khi chay tiep tu db). Khong dat duoc thi dung han, tranh chay ca tieng voi rang buoc sai.
+proc apply_post_cts_unc {} {
+    global HOLD_UNC_POST
+    if {$HOLD_UNC_POST eq ""} { return }
+    catch {set_interactive_constraint_modes [get_db constraint_modes .name]}
+    if {[catch {set_clock_uncertainty -hold $HOLD_UNC_POST [get_clocks clk]} m]} {
+        puts "ERROR_STAGE: khong dat duoc uncertainty hold sau CTS: $m"
+        exit 1
+    }
+    catch {set_interactive_constraint_modes {}}
+    puts "HOLD_UNC: uncertainty hold sau CTS = $HOLD_UNC_POST ns"
+}
 banner "INNOVUS  EXP=$EXP  period=$CLK_PERIOD ns"
 
 # Chon buoc: so sanh theo SO (05, 5, " 05" deu hieu la buoc 5), in ra de de kiem tra
@@ -48,6 +61,7 @@ foreach pnr_stg $PNR_STAGES {
         read_db [file join $RUN db $pnr_prev.db]
     }
     banner $pnr_stg
+    if {$pnr_k >= 6} { apply_post_cts_unc }
     # loi o buoc nao thi bao ro va thoat Innovus (khong de lai dau nhac @innovus)
     if {[catch {source [file join $HERE $pnr_stg.tcl]} pnr_err]} {
         puts "ERROR_STAGE: $pnr_stg loi: $pnr_err"

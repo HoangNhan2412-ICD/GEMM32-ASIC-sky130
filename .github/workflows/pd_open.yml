@@ -1,0 +1,52 @@
+# Chạy thử pd_open ở 45nm: pe4 (mảng nhỏ nhất) và row32 (một row của bản 32x32).
+# Kết quả GATE hiện ở trang Summary của lần chạy. Chạy lại: nút "Re-run jobs".
+name: pd_open 45nm
+on:
+  push:
+    branches: [pd-open-v2.1]
+    paths: ['pd_open_v2_1/**', '!**.md', '.github/workflows/pd_open.yml']
+permissions:
+  contents: read
+concurrency:
+  group: pd_open
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  flow:
+    name: ${{ matrix.block }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        block: [pe4, row32]
+    env:
+      BLOCK: ${{ matrix.block }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cài Icarus
+        run: sudo apt-get update -q && sudo apt-get install -yq iverilog
+      - name: Chạy flow
+        working-directory: pd_open_v2_1/pd_open
+        run: ./run.sh nangate45 "$BLOCK" 2>&1 | tee run.log
+      - name: Tóm tắt
+        if: always()
+        working-directory: pd_open_v2_1/pd_open
+        run: |
+          # annotation xem được mà không cần đăng nhập, log thì cần
+          esc() { sed 's/%/%25/g; s/\r//g' | awk '{printf "%s%%0A", $0}'; }
+          { echo '```'; grep -E '^(==|AREA|GATE)' run.log || echo 'chưa tới bước GATE'; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=$BLOCK::$(grep -E '^(==|AREA|GATE)' run.log | esc)"
+          if [ "${{ job.status }}" != success ]; then echo "::error title=$BLOCK::$(tail -n 40 run.log | cut -c1-300 | tail -c 3500 | esc)"; fi
+      - name: Lưu log và báo cáo
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.block }}
+          # không lưu results/: GDS chứa cell của PDK
+          path: |
+            pd_open_v2_1/pd_open/run.log
+            pd_open_v2_1/pd_open/runs/logs
+            pd_open_v2_1/pd_open/runs/reports

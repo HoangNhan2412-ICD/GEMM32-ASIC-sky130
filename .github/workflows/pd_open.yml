@@ -7,9 +7,6 @@ on:
     paths: ['pd_open_v2_1/**', '!**.md', '.github/workflows/pd_open.yml']
 permissions:
   contents: read
-concurrency:
-  group: pd_open
-  cancel-in-progress: true
 defaults:
   run:
     shell: bash

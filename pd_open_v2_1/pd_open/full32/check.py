@@ -5,7 +5,15 @@ SRAM thật (sram/out/*.lef) vừa ô. Chân row: đúng track, không chạm nh
 import glob, os, re, sys, tkinter
 sys.stdout.reconfigure(encoding='utf-8')
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-t = tkinter.Tcl(); t.eval('source -encoding utf-8 plan.tcl')
+t = tkinter.Tcl()
+# nạp trong proc giống ORFS: biến của plan.tcl khi đó là biến cục bộ
+t.eval('''proc load {} {
+    source -encoding utf-8 plan.tcl
+    set ::pins [row_pins]
+    foreach v {P pos} { array set ::$v [array get $v] }
+    foreach v {die core} { set ::$v [set $v] }
+}
+load''')
 num = lambda s: [float(v) for v in str(t.eval(s)).split()]
 pos = {k: num(f'set pos({k})') for k in t.eval('array names pos').split()}
 die, core, P = num('set die'), num('set core'), lambda k: num(f'set P({k})')[0]
@@ -36,7 +44,7 @@ need(near(cfg('config.mk', 'DIE_AREA'), die) and near(cfg('config.mk', 'CORE_ARE
 R = 'ProcessingElementRow/config.mk'
 need(near(cfg(R, 'DIE_AREA'), [0, 0, P('rw'), P('rh')]), 'DIE_AREA của row khác plan')
 # chân row
-pins = [(p[0], p[1], *map(float, p[2:])) for p in (t.splitlist(q) for q in t.splitlist(t.eval('row_pins')))]
+pins = [(p[0], p[1], *map(float, p[2:])) for p in (t.splitlist(q) for q in t.splitlist(t.eval('set pins')))]
 need(len(pins) == len({p[0] for p in pins}) == 672*2 + 256 + 11, f'{len(pins)} chân row')
 ox = cfg(R, 'CORE_AREA')[0]
 pdn = open('ProcessingElementRow/pdn.tcl', encoding='utf-8').read()

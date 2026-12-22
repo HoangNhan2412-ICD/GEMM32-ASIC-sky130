@@ -10,7 +10,8 @@ array set P {
 proc up {v g} { expr {ceil($v/double($g) - 1e-6)*$g} }
 proc dn {v g} { expr {floor($v/double($g) + 1e-6)*$g} }
 proc plan {} {
-    global P pos die core
+    # ORFS nạp file này bên trong proc: lấy biến ở nơi gọi, không dùng global
+    upvar 1 P P pos pos die die core core
     foreach {k v} [array get P] { set $k $v }
     set W  [expr {5*$sw + 4*$hgap}]
     set xf [up [expr {$edgex + $marginx}] 5.32]
@@ -56,7 +57,7 @@ proc plan_key {name} {
 # Chân row: {tên lớp x0 y0 x1 y1}. psum vào (trên) và ra (dưới) cùng x nên hai row nối thẳng bằng metal4;
 # né sọc nguồn metal4 của row (tâm 3,0 và 29,6 um mỗi cột).
 proc row_pins {} {
-    global P
+    upvar 1 P P
     set r {}
     set h 0.07; set len 0.7; set H $P(rh)
     for {set c 0} {$c < $P(cols)} {incr c} {

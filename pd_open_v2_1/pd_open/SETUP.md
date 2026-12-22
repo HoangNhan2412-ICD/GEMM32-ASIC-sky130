@@ -28,7 +28,7 @@ Chạy xong hoặc gặp lỗi thì đọc thêm [KINHNGHIEM.md](KINHNGHIEM.md):
 **Tất cả nằm trong một image Docker 1,09 GB:** `openroad/orfs:26Q4-833-g4d6cab2e7`. Tải image là đủ, không phải cài từng tool.
 Ngoài ra chỉ cần **Docker** và **git**. Không cần Vivado, Synopsys, Cadence hay license.
 
-**Riêng SRAM:** `full32/sram/gen.sh` tự tải image `python:3.13-slim` và, bên trong nó, các gói sau từ PyPI. Không phải cài tay:
+**Riêng SRAM:** `full32/sram/gen.sh` tự tải image `python:3.13` và, bên trong nó, các gói sau từ PyPI. Không phải cài tay:
 
 | Gói | Phiên bản | Ghi chú |
 |---|---|---|

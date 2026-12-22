@@ -24,6 +24,7 @@ export DIE_AREA  = 0 0 2356.76 3021.2
 export CORE_AREA = 10.64 11.2 2346.12 3010
 export MACRO_PLACEMENT_TCL = $(HERE)/macros.tcl
 export PDN_TCL             = $(HERE)/pdn.tcl
+export POST_PDN_TCL        = $(HERE)/check_pg.tcl
 export GPL_PLACE_IOS          = 1
 export PLACE_DENSITY_LB_ADDON = 0.10
 export TNS_END_PERCENT        = 100

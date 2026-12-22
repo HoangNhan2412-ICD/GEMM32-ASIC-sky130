@@ -1,10 +1,10 @@
 #!/bin/bash
 # gen.sh - sinh SRAM 64x512 (1 cổng ghi, 1 cổng đọc) bằng OpenRAM 1.2.48, FreePDK45. Ra out/*.{gds,lef,lib,v,sp}
-# Chạy trong Docker, chỉ cần làm một lần. Khoảng 20 phút.
+# Chạy trong Docker, chỉ cần làm một lần. Khoảng 20 phút. Không dùng image slim: OpenRAM đòi có git.
 set -eo pipefail
 cd "$(dirname "$0")"
 N=gemm_sram_1rw1r_64x512
-docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w python:3.13-slim bash -ec '
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w" -w /w python:3.13 bash -ec '
     # numpy 2.5 làm OpenRAM 1.2.48 dừng giữa chừng (TypeError: only 0-dimensional arrays...)
     pip install -q --target /tmp/p numpy==2.2.6 scipy==1.18.1 scikit-learn==1.10.0
     pip install -q --target /tmp/p --no-deps openram==1.2.48

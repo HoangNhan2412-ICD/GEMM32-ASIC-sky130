@@ -37,19 +37,10 @@ Mẫu IHP trong ORFS chưa nối nguồn cho SRAM macro của IHP; khi cần b�
 
 Cần kết quả signoff thì dùng `ihp-sg13g2`. Cần số liệu ở 45nm thì dùng `nangate45`.
 
-## Cài (Linux hoặc WSL2 Ubuntu)
+## Cài
 
-Cần Docker chạy được không cần `sudo`, và `xauth` (script Docker của ORFS gọi tới nó).
-
-```bash
-sudo apt install -y git xauth
-```
-```bash
-git clone --depth 1 https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts.git ~/OpenROAD-flow-scripts
-```
-```bash
-docker pull openroad/orfs:latest
-```
+Xem [SETUP.md](SETUP.md): danh sách phải tải và từng lệnh, từ Windows trắng tới lúc chạy. Đưa được cho ChatGPT/Claude làm theo.
+Image Docker đã gồm OpenROAD, Yosys, KLayout và cả hai PDK.
 
 ## Chạy
 
@@ -83,7 +74,7 @@ iverilog -g2012 -DMAC_MODEL -DN=8 -o pe.vvp tb/tb_pe_top.v rtl/gemm_pe_top.v ../
 - Đã kiểm: RTL chip PASS với S = 4, 8, 16; S = 32 PASS với testbench gốc của `pd45_chip`, không sửa.
 - Đã kiểm: netlist chip S = 4 và 8 sau Yosys (cổng logic chung, chưa phải cell 45nm/130nm) PASS cùng testbench.
 - Đã kiểm: mảng PE PASS với 4×4, 8×8, 16×16.
-- **Chưa kiểm:** ORFS, P&R, DRC, LVS, timing. Tên biến cấu hình đối chiếu với nhánh `master` của ORFS ngày 2026-12-21; image Docker có thể là bản khác.
+- **Chưa kiểm:** ORFS, P&R, DRC, LVS, timing. Tên biến cấu hình đối chiếu với commit `4d6cab2e7` của ORFS, đúng commit của image mà `run.sh` dùng.
 
 ## Nguồn
 

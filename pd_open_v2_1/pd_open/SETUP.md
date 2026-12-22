@@ -10,7 +10,7 @@ Chạy xong hoặc gặp lỗi thì đọc thêm [KINHNGHIEM.md](KINHNGHIEM.md):
 - Hệ điều hành nào cũng được, miễn chạy được Docker và bash. Windows chưa có Linux thì làm phụ lục cuối file trước.
 - Không đổi phiên bản image Docker, không sửa RTL trong `rtl/` và `pd_open/rtl/`.
 - Bản chính là `full32` (32×32, 45nm). Đừng tự đổi sang bản nhỏ hay PDK khác khi gặp lỗi.
-- `pe4` và `row32` đã chạy đạt trên GitHub Actions. Ghép cả chip `full32` thì **chưa từng chạy**. Có lỗi thì đọc log thật, đừng đoán, và đừng báo PASS khi chưa thấy dòng `GATE ... PASS`.
+- `pe4` và `row32` đã chạy đạt trên GitHub Actions. Cả chip `full32` cũng đã chạy hết flow ở đó, kết quả trong README. Có lỗi thì đọc log thật, đừng đoán, và đừng báo PASS khi chưa thấy dòng `GATE ... PASS`.
 - Không xoá file nào ngoài `pd_open/runs/`, `full32/runs/` và `full32/sram/out/`.
 
 ## Tool cần có
@@ -122,7 +122,7 @@ python3 full32/check.py && bash full32/sim.sh rtl
 
 **Đúng khi:** có `CHECK PASS`, ba dòng `PASS job=`, và `GATE sim_rtl PASS`.
 
-**3.4. Chạy bản đủ 32×32.** Rất lâu, nên chạy nền:
+**3.4. Chạy bản đủ 32×32.** Trên máy 4 nhân của GitHub: row 6 phút, P&R chip khoảng 20 phút, DRC chip khoảng 30 phút. DRC cần khoảng 9 GB RAM. Chạy nền:
 
 ```bash
 nohup ./run.sh nangate45 full32 > full32.log 2>&1 &
@@ -133,7 +133,7 @@ tail -f full32.log
 
 **Đúng khi:** `GATE sim_row PASS`, rồi hai cụm `== nangate45 row32` và `== nangate45 full32` không có dòng `FAIL`.
 Row chưa sạch thì script dừng, không chạy tiếp chip.
-Lỗi DRC ở chip: xem lỗi nằm trong `gemm_sram_...` hay ngoài; SRAM của OpenRAM có sẵn 143 lỗi bên trong (135 `WELL.4`, 8 `VIA2.1`), chỉ lỗi ngoài SRAM mới phải sửa.
+Dòng `DRC WELL.4: ... không chấm` là bình thường: deck báo giả ở góc well chữ L, `well.py` đã đo lại trên hình phẳng ra 0. Mọi lỗi DRC khác, kể cả trong SRAM, đều phải sửa.
 
 **3.5. Mô phỏng netlist cuối của cả chip:**
 
@@ -141,7 +141,7 @@ Lỗi DRC ở chip: xem lỗi nằm trong `gemm_sram_...` hay ngoài; SRAM của
 bash full32/sim.sh gls
 ```
 
-**Đúng khi:** `GATE sim_gls PASS`. Icarus biên dịch netlist này rất chậm. Thử một job trước: `JOBS=1 bash full32/sim.sh gls`.
+**Đúng khi:** `GATE sim_gls PASS`. Mất 40 đến 60 phút. Thử một job trước: `JOBS=1 bash full32/sim.sh gls`.
 
 Kết quả ở `runs/results/nangate45/gemm32_full/base/`; row ở `.../gemm32_full_ProcessingElementRow/base/`.
 
@@ -208,6 +208,7 @@ klayout runs/results/ihp-sg13g2/gemm32_v2_1/chip8/6_final.gds
 | `GATE setup FAIL` | Tăng `clk_period` (`full32`: trong `chip.sdc` và `ProcessingElementRow/row.sdc`, hai file phải bằng nhau; bản nhỏ: `constraint.sdc`), xoá `runs/`, chạy lại |
 | `macros.tcl: ... lớn hơn plan` | SRAM hoặc row to hơn ô đã chừa. Sửa `sw`, `sh`, `rh` trong `full32/plan.tcl`, chạy `check.py`, chép DIE và CORE nó in ra vào `config.mk` |
 | `only 0-dimensional arrays can be converted` khi sinh SRAM | numpy quá mới. Dùng đúng `gen.sh`, đừng cài OpenRAM tay |
+| `check.py`: `đơn vị ... phải là 0.0001` | GDS của SRAM do bản `gen.sh` cũ sinh ra. Chạy lại `bash full32/sram/gen.sh`: nó chỉ chỉnh lại, không sinh từ đầu |
 | Lỗi khác | Gửi 50 dòng cuối của file `.log` và tên bước đang chạy |
 
 ## Phụ lục — Chỉ dành cho máy Windows chưa có Linux

@@ -99,6 +99,11 @@ Row chạy nhanh nên lỗi ở row thì luôn chạy lại, không ECO tay. S�
 | Hold ở cổng I/O âm vì SDC coi clock ngoài là lý tưởng | Báo riêng path I/O với path bên trong, không gộp |
 | Công suất mặc định 2,89 W, tính theo hoạt động thật còn 1,53 W | Ghi rõ công suất tính kiểu nào. Số `POWER` của `summary.sh` là kiểu mặc định |
 | Tool đọc macro bằng bản rút gọn nên báo DRC giả | Kiểm lại trên GDS đầy đủ rồi mới kết luận |
+| **45nm:** ghép chip xong DRC báo 3.495.000 lỗi, trong khi chạy riêng SRAM chỉ 143 | GDS của OpenRAM dùng đơn vị 0,5 nm, ORFS ghép ở 0,1 nm mà không quy đổi: SRAM trong GDS bị thu nhỏ 5 lần. `gen.sh` đã đổi đơn vị, `check.py` chặn GDS sai đơn vị. Timing và netlist không báo được lỗi này, chỉ DRC thấy |
+| **45nm:** 664 lỗi `METAL4.1` (dây hẹp hơn 140 nm) ngay chỗ dây nối vào SRAM | Đã nới chân trong LEF ra lưới 5 nm mà quên GDS. LEF và GDS của macro phải khớp nhau từng chân. `fix.py` sửa cả hai |
+| **45nm:** nới via2 của OpenRAM từ 65 lên 70 nm cho đúng luật thì sinh khoảng 2.300 lỗi viền kim loại | Nới via phải nới cả kim loại bao quanh. Kiểm DRC riêng macro (13 phút) trước khi đưa vào chip |
+| **45nm:** deck báo `WELL.4` ở góc well hình chữ L, trong khi mọi well đều rộng hơn 200 nm | Lỗi giả do deck tính theo phân cấp. `well.py` tính lại đúng luật đó trên hình phẳng, ra 0 mới được bỏ qua |
+| **45nm:** hold +0 lúc route nhưng −0,042 ns khi trích dây thật | Chừa `HOLD_SLACK_MARGIN = 0.06`: hold thành +0,02 ns, setup không giảm |
 | Bộ đệm treo khi đầy đúng độ sâu; ma trận M = 1 ra kết quả sai | Thử cả kích thước biên. Testbench ở đây chưa thử M nhỏ hơn cạnh mảng |
 
 ## Khi chạy lâu

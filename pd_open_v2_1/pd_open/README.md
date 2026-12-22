@@ -50,6 +50,7 @@ Mảng chia 4 nhóm 8 row, giữa các nhóm có khe để đặt buffer. Die 2,
 - Timing SRAM là mô hình giải tích của OpenRAM ở 1,0 V (cell là 1,1 V), chưa mô phỏng SPICE.
 - Tải tối đa ở ngõ ra SRAM đặt 10 fF trong `full32/sram/fix.py` là **giả định**: OpenRAM chỉ ghi 0,84 fF, nhỏ hơn một chân buffer nên không route được.
 - SRAM đưa dữ liệu ra sau sườn xuống của clock, nên đường SRAM → cộng dồn chỉ có nửa chu kỳ (5 ns ở 100 MHz).
+- SRAM đã chỉnh so với bản OpenRAM xuất ra (`full32/sram/fix.py`): đổi đơn vị GDS, via2 65 → 70 nm và kim loại bao nó, nới chân ra lưới 5 nm.
 - ORFS không có deck LVS cho Nangate45. Chỗ này bù bằng mô phỏng netlist cuối.
 - PDK dạy học, không sản xuất được.
 
@@ -123,15 +124,18 @@ iverilog -g2012 -DMAC_MODEL -DN=8 -o pe.vvp tb/tb_pe_top.v rtl/gemm_pe_top.v ../
 - Đã kiểm: netlist cả chip sau tổng hợp (row vẫn là RTL) PASS 3 job, khớp RTL đủ 11.712 chu kỳ; đổi một cổng thì báo FAIL.
 - Đã kiểm: netlist một row khớp RTL 1.000 chu kỳ; đảo chân một cell thì báo FAIL.
 - Đã kiểm: floorplan (`check.py`) PASS với kích thước SRAM thật.
-- **Chưa sạch:** DRC riêng SRAM bằng deck của ORFS còn **143 lỗi**, đều nằm trong cell của OpenRAM: 135 `WELL.4` (bề rộng well ở mảng bitcell), 8 `VIA2.1` (cỡ via2). Lưới và antenna 0 lỗi. `summary.sh` đếm riêng số này, `GATE drc` chỉ chấm phần ngoài SRAM.
-- Đã chạy thật bằng OpenROAD trên GitHub Actions ([lần chạy](https://github.com/HoangNhan2412-ICD/GEMM32-ASIC-sky130/actions/runs/51107083985), 22/12/2026), 10 ns, typical:
+- Đã kiểm: DRC riêng SRAM bằng deck của ORFS. OpenRAM xuất ra có 143 lỗi; sau `fix.py` chỉ còn 135 `WELL.4`, là lỗi giả (xem dưới).
+- Đã chạy thật bằng OpenROAD trên GitHub Actions, 23/12/2026, 10 ns (100 MHz), **chỉ corner typical**:
 
-  | Khối | Diện tích cell | Setup | Hold | DRC | Netlist sau layout = RTL |
+  | Khối | Diện tích cell và macro | Setup | Hold | DRC | Netlist sau layout = RTL |
   |---|---:|---:|---:|---|---|
-  | `row32`: một row 32 PE, dùng cho `full32` | 37.903 µm² | +2,52 ns | +0,04 ns | 0 lỗi | PASS |
+  | **`full32`: cả chip 32×32** ([lần chạy](https://github.com/HoangNhan2412-ICD/GEMM32-ASIC-sky130/actions/runs/51169247514)) | 5,06 mm², die 7,12 mm² | +1,02 ns | +0,02 ns | **2.324 lỗi**, đều là viền via2 trong SRAM. Đã sửa trong `fix.py`, chờ kết quả [lần chạy sau](https://github.com/HoangNhan2412-ICD/GEMM32-ASIC-sky130/actions/runs/51173025468) | PASS, 3 job |
+  | `row32`: một row 32 PE, dùng trong `full32` | 37.903 µm² | +2,52 ns | +0,04 ns | 0 lỗi | PASS |
   | `pe4`: mảng 4×4 | 16.236 µm² | +7,36 ns | +0,07 ns | 0 lỗi | chưa so |
 
-- **Chưa chạy:** ghép cả chip `full32` (P&R, timing, DRC) và `gls` trên netlist sau layout của chip.
+- `full32`: 56 macro đều có nguồn (`check_pg.tcl`). Công suất 0,11 W là ước lượng với hoạt động mặc định của tool, không phải theo dạng sóng thật.
+- **`WELL.4` không tính vào `GATE drc`:** deck báo 174 chỗ trên cả chip, vì tính theo phân cấp nên báo giả ở góc well chữ L. `well.py` tính lại đúng luật đó trên hình phẳng của GDS cuối: 0 lỗi. Nếu khác 0 thì `GATE drc` tính đủ.
+- **Chưa kiểm được:** LVS (không có deck), corner slow và fast, SPICE của SRAM, sụt áp nguồn.
 
 Bản thu nhỏ:
 

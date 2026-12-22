@@ -16,14 +16,18 @@ done
 # Đếm <item> (số lỗi). 6_drc_count.rpt của ORFS đếm <value>, một lỗi antenna có nhiều value.
 db=${drc%_count.rpt}.lyrdb n= note=
 items() { awk -F'[<>]' '/<item>/{f=1} f&&/<category>/{c=$3} f&&/<cell>/{e=$3} f&&/<value>/&&!v{v=$3} /<\/item>/{print c" | "e" | "substr(v,1,120); f=0; v=""}' "$db"; }
+# cell của OpenRAM: đã có lỗi DRC sẵn bên trong SRAM, chỉ chấm phần ngoài
+SRAM=' \| (gemm_sram_1rw1r_64x512|(dummy_|replica_)?cell_2rw|dff|sense_amp|write_driver)[^|]* \| '
 if [ -s "$drc" ] && [ -s "$db" ]; then
     n=$(items | wc -l)
-    # OpenRAM có lỗi DRC sẵn bên trong SRAM: chỉ chấm phần ngoài
-    m=$(items | grep -c ' | gemm_sram_1rw1r_64x512') || true
+    m=$(items | grep -cE "$SRAM") || true
     n=$((n - m)); [ "$m" = 0 ] || note=" ngoài SRAM; $m lỗi nằm trong SRAM OpenRAM"
 fi
 [ "$n" = 0 ] && gate drc PASS "0 lỗi$note" || gate drc FAIL "${n:-chưa chạy} lỗi$note"
-if [ "${n:-0}" != 0 ]; then items | grep -v ' | gemm_sram_1rw1r_64x512' | head -n 12 | sed 's/^/DRC /'; fi
+# mỗi luật và cell một dòng: số lỗi, vị trí đầu tiên
+top() { awk -F' [|] ' '{k=$1" | "$2; if(!n[k]++) p[k]=$3} END{for(k in n) print n[k]" x "k" | "p[k]}' | sort -rn | head -n "$1" | sed "s/^/$2 /"; }
+if [ "${n:-0}" != 0 ]; then items | grep -vE "$SRAM" | top 14 DRC; fi
+if [ "${m:-0}" != 0 ]; then items | grep -E "$SRAM" | top 8 "DRC (SRAM)"; fi
 ant=$(sed -nE 's/.*antenna__violating__nets": *"?([0-9]+).*/\1/p' "$R/logs/$P/$T/5_2_route.json" 2>/dev/null | tail -1)
 if [ "$P" = nangate45 ]; then gate antenna SKIP "đã nằm trong gate drc"
 elif [ "$ant" = 0 ]; then gate antenna PASS "0 net"

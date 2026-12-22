@@ -87,11 +87,13 @@ jobs:
         run: bash .github/stage.sh cts ./run.sh nangate45 full32 cts
       - name: Route
         run: bash .github/stage.sh route ./run.sh nangate45 full32 route
-      - name: Finish, DRC, GATE
-        run: bash .github/stage.sh full32 ./run.sh nangate45 full32
-      - name: Netlist cuối so với RTL
-        if: always() && hashFiles('pd_open_v2_1/pd_open/runs/results/nangate45/gemm32_full/base/6_final.v') != ''
-        run: bash .github/stage.sh gls bash full32/sim.sh gls
+      - name: Finish
+        run: bash .github/stage.sh finish ./run.sh nangate45 full32 finish
+      - name: DRC, GATE và netlist cuối so với RTL
+        run: |
+          bash .github/stage.sh gls bash full32/sim.sh gls & gls=$!
+          drc=0; bash .github/stage.sh full32 ./run.sh nangate45 full32 || drc=$?
+          wait $gls && exit $drc
       - name: Lưu log và báo cáo
         if: always()
         uses: actions/upload-artifact@v7

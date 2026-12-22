@@ -28,6 +28,8 @@ export POST_PDN_TCL        = $(HERE)/check_pg.tcl
 export GPL_PLACE_IOS          = 1
 export PLACE_DENSITY_LB_ADDON = 0.10
 export TNS_END_PERCENT        = 100
+# Hold tính lại bằng dây thật kém ước lượng lúc route khoảng 0,04 ns
+export HOLD_SLACK_MARGIN      = 0.06
 # Bài học SKY130: tool đổi chân cell không giao hoán làm sai logic mà LVS vẫn khớp
 export SKIP_PIN_SWAP          = 1
 export PRE_GLOBAL_ROUTE_TCL   = $(HERE)/../antenna.tcl

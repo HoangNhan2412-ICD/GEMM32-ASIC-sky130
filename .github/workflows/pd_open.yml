@@ -29,9 +29,7 @@ jobs:
           path: pd_open_v2_1/pd_open/full32/sram/out
           key: sram-${{ hashFiles('pd_open_v2_1/pd_open/full32/sram/gemm_sram_1rw1r_64x512.py') }}-${{ hashFiles('pd_open_v2_1/pd_open/full32/sram/*') }}
           # chỉ đổi gen.sh hoặc fix.py: lấy lại SRAM đã sinh rồi chỉnh, khỏi sinh lại 25 phút
-          restore-keys: |
-            sram-${{ hashFiles('pd_open_v2_1/pd_open/full32/sram/gemm_sram_1rw1r_64x512.py') }}-
-            sram-
+          restore-keys: sram-${{ hashFiles('pd_open_v2_1/pd_open/full32/sram/gemm_sram_1rw1r_64x512.py') }}-
       - name: Sinh hoặc chỉnh SRAM
         if: steps.cache.outputs.cache-hit != 'true'
         run: bash .github/stage.sh sram bash full32/sram/gen.sh

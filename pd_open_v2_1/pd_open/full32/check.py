@@ -72,7 +72,7 @@ for f in glob.glob('sram/out/*.gds'):
     # bản ghi UNITS: ORFS ghép GDS theo đơn vị 0,1 nm và không quy đổi, khác đơn vị là SRAM bị co giãn
     b = open(f, 'rb').read(4096); b = b[b.index(b'\0\x14\3\5')+4:]
     u = int.from_bytes(b[1:8], 'big') / 2**56 * 16.0**(b[0]-64)
-    need(abs(u - 1e-4) < 1e-9, f'{f}: đơn vị {u:g} um, phải là 0.0001')
+    need(abs(u - 1e-4) < 1e-9, f'{f}: đơn vị {u:g} um, phải là 0.0001: chạy lại sram/gen.sh')
 for f in sys.argv[1:]:
     inst = re.findall(r'^\s*(?:ProcessingElementRow|gemm_sram_1rw1r_64x512)\s+(\\\S+|\w+)', open(f).read(), re.M)
     keys = sorted(t.call('plan_key', n) for n in inst)

@@ -36,6 +36,8 @@ if [ "$CASE" = full32 ] || [ "$CASE" = row32 ]; then
     row
     orfs DESIGN_CONFIG=$C finish
     orfs DESIGN_CONFIG=$C drc
+    docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/work" "$IMAGE" /opt/orfs-python/bin/python3 /work/pd_open/well.py \
+        /work/pd_open/runs/results/nangate45/gemm32_full/base/6_final.gds | tee pd_open/runs/reports/nangate45/gemm32_full/base/6_well.rpt
     bash pd_open/summary.sh nangate45 full32
     exit
 fi

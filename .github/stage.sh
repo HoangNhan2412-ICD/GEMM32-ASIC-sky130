@@ -12,7 +12,7 @@ esc() { sed 's/%/%25/g; s/\r//g' | cut -c1-300 | head -c 3800 | awk '{printf "%s
 {
     grep -E '^(== |AREA|GATE|DRC |SRAM |DIE |CHECK|MACROS_|PINS_|INPUT_DIODES)' "$log" | sort -u | head -n 30
     find runs/logs -name '*.json' -newer start_$name 2>/dev/null | sort | while read -r j; do
-        grep -E '__timing__(setup|hold)__(ws|tns)"|design__instance__utilization"|design__instance__count"|drc_errors"|route__wirelength"|antenna' "$j" | tr -d ' ",' | sed "s/^/$(basename "$j" .json): /"
+        grep -E '__timing__(setup|hold)__(ws|tns)"|design__instance__utilization"|design__instance__count"|drc_errors"|drv__(max_slew|max_cap|max_fanout|hold_violation_count|setup_violation_count)"|route__wirelength"|antenna' "$j" | tr -d ' ",' | sed "s/^/$(basename "$j" .json): /"
     done | grep -v pre_repair | tail -n 40
     echo "RAM trống thấp nhất: $(( $(cat ram_$name 2>/dev/null || echo 0) / 1024 )) MB, ổ trống: $(df -BG --output=avail . | tail -1)"
 } > sum_$name

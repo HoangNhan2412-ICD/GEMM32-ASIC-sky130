@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Chỉnh LEF và LIB của OpenRAM cho OpenROAD (gen.sh tự gọi, chạy lại không hại gì). GDS giữ nguyên."""
+"""Chỉnh LEF, LIB và GDS của OpenRAM cho OpenROAD (gen.sh tự gọi trong Docker, chạy lại không hại gì). Cần gói klayout."""
 import math, os, re
+import klayout.db as kdb
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out'))
 N = 'gemm_sram_1rw1r_64x512'
 # LEF: OpenRAM vẽ trên lưới 2,5 nm, LEF của Nangate45 khai lưới 5 nm. Detailed route từ chối chân lệch lưới: nới ra lưới 5 nm.
@@ -19,4 +20,23 @@ s, a = re.subn(r'max_transition(\s*): 0\.[\d]+', r'max_transition\1: 0.198535', 
 s, b = re.subn(r'max_capacitance(\s*): [\d.e+-]+', r'max_capacitance\1: 0.01', s)
 assert a >= 3 and b == 2
 open(N+'.lib', 'w', newline='\n').write(s)
-print(f'fix.py: {n} hình LEF, {a} max_transition, {b} max_capacitance')
+# GDS, ba chỗ. (1) Đơn vị: OpenRAM ghi 0,5 nm, ORFS ghép ở 0,1 nm mà không quy đổi, SRAM sẽ bị thu nhỏ 5 lần.
+# (2) via2: OpenRAM vẽ 65 nm, luật FreePDK45 là 70 nm. (3) Chân: LEF đã nới ra lưới 5 nm, GDS phải nới theo,
+# không thì dây chạm mép chân chỉ còn dưới 140 nm (METAL4.1).
+l = kdb.Layout(); l.read(N+'.gds')
+via2, v = l.layer(14, 0), 0
+for c in l.each_cell():
+    for s in list(c.shapes(via2).each()):
+        q = s.dbbox()
+        if q.width() < 0.0699 or q.height() < 0.0699:
+            assert abs(q.width()-0.065) < 1e-6 and abs(q.height()-0.065) < 1e-6, (c.name, str(q))
+            s.dbox = q.enlarged(0.0025, 0.0025); v += 1
+top, had, p = l.cell(N), {}, 0
+for m in re.finditer(r'^\s*PIN (\S+)(.*?)^\s*END \1\s*$', open(N+'.lef').read(), re.M | re.S):
+    if m[1] in ('vdd', 'gnd'): continue
+    for lay, r in re.findall(r'LAYER\s+(\w+)\s*;\s*RECT\s+([\d. ]+);', m[2]):
+        i, q = l.layer({'metal3': 15, 'metal4': 17}[lay], 0), kdb.DBox(*map(float, r.split()))
+        old = had.setdefault(i, {str(s.dbbox()) for s in top.shapes(i).each()})
+        if str(q) not in old: top.shapes(i).insert(q); p += 1
+o = kdb.SaveLayoutOptions(); o.dbu = 0.0001; l.write(N+'.gds', o)
+print(f'fix.py: {n} hình LEF, {a} max_transition, {b} max_capacitance; GDS: {v} via2, {p} chân')

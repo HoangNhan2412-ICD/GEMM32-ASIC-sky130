@@ -1,49 +1,104 @@
-# Chạy thử pd_open ở 45nm: pe4 (mảng nhỏ nhất) và row32 (một row của bản 32x32).
-# Kết quả GATE hiện ở trang Summary của lần chạy. Chạy lại: nút "Re-run jobs".
+# pd_open ở 45nm: pe4 (thử tool), SRAM và row (hai loại macro), rồi ghép cả chip 32x32.
+# SRAM và row lưu trong cache: chỉ làm lại khi file của chúng đổi. Chạy lại: nút "Re-run jobs".
 name: pd_open 45nm
 on:
   push:
     branches: [pd-open-v2.1]
-    paths: ['pd_open_v2_1/**', '!**.md', '.github/workflows/pd_open.yml']
+    paths: ['pd_open_v2_1/**', '!**.md', '.github/**']
 permissions:
   contents: read
 defaults:
   run:
     shell: bash
 jobs:
-  flow:
-    name: ${{ matrix.block }}
+  pe4:
     runs-on: ubuntu-24.04
-    timeout-minutes: 350
-    strategy:
-      fail-fast: false
-      matrix:
-        block: [pe4, row32]
-    env:
-      BLOCK: ${{ matrix.block }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - name: Cài Icarus
-        run: sudo apt-get update -q && sudo apt-get install -yq iverilog
-      - name: Chạy flow
-        working-directory: pd_open_v2_1/pd_open
-        run: ./run.sh nangate45 "$BLOCK" 2>&1 | tee run.log
-      - name: Tóm tắt
-        if: always()
-        working-directory: pd_open_v2_1/pd_open
+      - run: bash .github/stage.sh pe4 ./run.sh nangate45 pe4
+
+  sram:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - id: cache
+        uses: actions/cache@v6
+        with:
+          path: pd_open_v2_1/pd_open/full32/sram/out
+          key: sram-${{ hashFiles('pd_open_v2_1/pd_open/full32/sram/*') }}
+      - name: Sinh SRAM
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bash .github/stage.sh sram bash full32/sram/gen.sh
+      - name: Kiểm floorplan và mô phỏng RTL với SRAM này
         run: |
-          # annotation xem được mà không cần đăng nhập, log thì cần
-          esc() { sed 's/%/%25/g; s/\r//g' | awk '{printf "%s%%0A", $0}'; }
-          { echo '```'; grep -E '^(== |AREA|GATE|DRC )' run.log || echo 'chưa tới bước GATE'; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "::notice title=$BLOCK::$(grep -E '^(== |AREA|GATE|DRC )' run.log | esc)"
-          if [ "${{ job.status }}" != success ]; then echo "::error title=$BLOCK::$(tail -n 40 run.log | cut -c1-300 | tail -c 3500 | esc)"; fi
+          sudo apt-get update -q && sudo apt-get install -yq iverilog python3-tk
+          bash .github/stage.sh rtl bash -c 'python3 full32/check.py && bash full32/sim.sh rtl'
+
+  row:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - id: cache
+        uses: actions/cache@v6
+        with:
+          path: pd_open_v2_1/pd_open/runs
+          key: row-${{ hashFiles('pd_open_v2_1/rtl/PE*.v', 'pd_open_v2_1/pd_open/full32/ProcessingElementRow/*', 'pd_open_v2_1/pd_open/full32/plan.tcl', 'pd_open_v2_1/pd_open/full32/tb/tb_row_equiv.v', 'pd_open_v2_1/pd_open/antenna.tcl', 'pd_open_v2_1/pd_open/run.sh', 'pd_open_v2_1/pd_open/summary.sh') }}
+      - name: Làm macro row
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq iverilog
+          bash .github/stage.sh row32 ./run.sh nangate45 row32
+          bash .github/stage.sh row32_abstract ./run.sh nangate45 row32 generate_abstract
+
+  chip:
+    needs: [sram, row]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v6
+        with:
+          path: pd_open_v2_1/pd_open/full32/sram/out
+          key: sram-${{ hashFiles('pd_open_v2_1/pd_open/full32/sram/*') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v6
+        with:
+          path: pd_open_v2_1/pd_open/runs
+          key: row-${{ hashFiles('pd_open_v2_1/rtl/PE*.v', 'pd_open_v2_1/pd_open/full32/ProcessingElementRow/*', 'pd_open_v2_1/pd_open/full32/plan.tcl', 'pd_open_v2_1/pd_open/full32/tb/tb_row_equiv.v', 'pd_open_v2_1/pd_open/antenna.tcl', 'pd_open_v2_1/pd_open/run.sh', 'pd_open_v2_1/pd_open/summary.sh') }}
+          fail-on-cache-miss: true
+      - name: Chuẩn bị máy
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq iverilog python3-tk
+          # checkout đặt giờ hiện tại cho mã nguồn, make sẽ tưởng row trong cache đã cũ và làm lại
+          find pd_open_v2_1 -type f -not -path '*/runs/*' -exec touch -d 2020-01-01 {} +
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo fallocate -l 16G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 >/dev/null && sudo swapon /swap2
+          free -g; df -h /
+      - name: Tổng hợp
+        run: bash .github/stage.sh synth ./run.sh nangate45 full32 synth
+      - name: Floorplan, macro, lưới nguồn
+        run: bash .github/stage.sh floorplan ./run.sh nangate45 full32 floorplan
+      - name: Place
+        run: bash .github/stage.sh place ./run.sh nangate45 full32 place
+      - name: CTS
+        run: bash .github/stage.sh cts ./run.sh nangate45 full32 cts
+      - name: Route
+        run: bash .github/stage.sh route ./run.sh nangate45 full32 route
+      - name: Finish, DRC, GATE
+        run: bash .github/stage.sh full32 ./run.sh nangate45 full32
+      - name: Netlist cuối so với RTL
+        if: always() && hashFiles('pd_open_v2_1/pd_open/runs/results/nangate45/gemm32_full/base/6_final.v') != ''
+        run: bash .github/stage.sh gls bash full32/sim.sh gls
       - name: Lưu log và báo cáo
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.block }}
-          # không lưu results/: GDS chứa cell của PDK
+          name: full32
+          # không lưu results/: GDS và ODB chứa cell của PDK
           path: |
-            pd_open_v2_1/pd_open/run.log
+            pd_open_v2_1/pd_open/ci_*.log
             pd_open_v2_1/pd_open/runs/logs
             pd_open_v2_1/pd_open/runs/reports

@@ -39,7 +39,7 @@ Cần kết quả signoff thì dùng `ihp-sg13g2`. Cần số liệu ở 45nm th
 
 ## Cài
 
-Xem [SETUP.md](SETUP.md): danh sách phải tải và từng lệnh, từ Windows trắng tới lúc chạy. Đưa được cho ChatGPT/Claude làm theo.
+Xem [SETUP.md](SETUP.md): tool cần có, chỗ tải và từng lệnh tới lúc chạy. Chỗ dễ vấp: [KINHNGHIEM.md](KINHNGHIEM.md). Đưa được cho ChatGPT/Claude làm theo.
 Image Docker đã gồm OpenROAD, Yosys, KLayout và cả hai PDK.
 
 ## Chạy
@@ -52,7 +52,8 @@ Image Docker đã gồm OpenROAD, Yosys, KLayout và cả hai PDK.
 ```
 
 GDS ở `runs/results/<platform>/gemm32_v2_1/<khối>/6_final.gds`.
-Cuối cùng script in `AREA`, `POWER`, `FMAX` và các dòng `GATE setup/hold/drc/lvs`. Xem lại: `./summary.sh ihp-sg13g2 chip8`.
+Cuối cùng script in `AREA`, `POWER`, `FMAX` và các dòng `GATE setup/hold/drc/antenna/lvs`. Xem lại: `./summary.sh ihp-sg13g2 chip8`.
+Sau đó mô phỏng netlist cuối: `./gls.sh chip8`.
 
 `POWER` là ước lượng với hoạt động mặc định của tool, chưa dùng dạng sóng thật. Với IHP, corner mặc định của báo cáo là slow.
 
@@ -73,6 +74,7 @@ iverilog -g2012 -DMAC_MODEL -DN=8 -o pe.vvp tb/tb_pe_top.v rtl/gemm_pe_top.v ../
 
 - Đã kiểm: RTL chip PASS với S = 4, 8, 16; S = 32 PASS với testbench gốc của `pd45_chip`, không sửa.
 - Đã kiểm: netlist chip S = 4 và 8 sau Yosys (cổng logic chung, chưa phải cell 45nm/130nm) PASS cùng testbench.
+- Đã kiểm: netlist chip S = 4 map sang cell IHP bằng Yosys PASS qua `gls.sh` (chưa qua P&R); đảo chân một cell thì `gls.sh` báo FAIL.
 - Đã kiểm: mảng PE PASS với 4×4, 8×8, 16×16.
 - **Chưa kiểm:** ORFS, P&R, DRC, LVS, timing. Tên biến cấu hình đối chiếu với commit `4d6cab2e7` của ORFS, đúng commit của image mà `run.sh` dùng.
 

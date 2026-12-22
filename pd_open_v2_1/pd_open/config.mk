@@ -31,6 +31,8 @@ export CORE_UTILIZATION       = 50
 export PLACE_DENSITY_LB_ADDON = 0.2
 export TNS_END_PERCENT        = 100
 export GPL_PLACE_IOS          = 1
+# Dự án SKY130 cũ: resizer đổi chân một cell không giao hoán làm sai kết quả mà LVS vẫn khớp
+export SKIP_PIN_SWAP          = 1
 
 ifeq ($(PLATFORM),ihp-sg13g2)
 # slow 1,08 V 125C và fast 1,32 V -40C; Nangate45 của ORFS chỉ có typical

@@ -11,7 +11,7 @@ PLATFORM=${1:-nangate45} CASE=${2:-chip4}
 IMAGE=${IMAGE:-openroad/orfs:26Q4-833-g4d6cab2e7}
 case $PLATFORM in nangate45|ihp-sg13g2) ;; *) echo "!! platform: nangate45 hoặc ihp-sg13g2"; exit 1;; esac
 case $CASE in chip4|chip8|pe4|pe8|pe16) ;; *) echo "!! khối: chip4, chip8, pe4, pe8 hoặc pe16"; exit 1;; esac
-docker info >/dev/null 2>&1 || { echo "!! không gọi được Docker: xem bước 2 trong SETUP.md"; exit 1; }
+docker info >/dev/null 2>&1 || { echo "!! không gọi được Docker: xem bước 1 trong SETUP.md"; exit 1; }
 cd "$(dirname "$0")/.."        # Docker chỉ thấy thư mục này: cần cả rtl/ và pd_open/
 for t in ${3:-finish drc lvs}; do
     docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -e XDG_RUNTIME_DIR=/tmp -e NUM_CORES -v "$PWD:/work" "$IMAGE" \

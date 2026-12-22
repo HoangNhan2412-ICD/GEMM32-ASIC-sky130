@@ -55,8 +55,36 @@ Dự án cũ đi PE (2 phút) → row (27 phút) → array (3 giờ) → core (7
 |---|---|---|
 | Lớp kim loại | 5: row chặn hết, 256 dây weight không băng qua mảng được | 10: row dùng metal1–4, dây weight đi metal5 trở lên. Không cần sửa RTL |
 | SRAM | 32×512 có sẵn trong PDK | 64×512, tự sinh bằng OpenRAM |
-| Hold giữa hai row | Khe hẹp, không đặt được buffer | Sửa ngay trong row: `row.sdc` đặt `-min 0` ở ngõ vào và ngõ ra |
+| Hold giữa hai row | Khe hẹp, không đặt được buffer | Sửa ngay trong row: `row.sdc` đặt `-min 0` ở ngõ vào và ngõ ra, clock ngoài trễ bằng cây clock của row |
 | Tên chân nguồn SRAM | `vccd1`, `vssd1` | `vdd`, `gnd`; đã nối trong `global_connect.tcl` |
+
+## ECO: sửa layout sau khi đã route
+
+**Dự án cũ phải chuyển tool.** OpenLane 1.0.2 không route tăng dần được, nên đi vòng: DEF của OpenLane → OpenROAD của LibreLane 3.0.16 để sửa và route lại riêng net bị đụng → nhập DEF về OpenLane 1.0.2 để kiểm. Script và cách chạy: `tools/eco/README.md`, nhánh `eco-signoff-wip`.
+
+**Ở đây không phải chuyển.** ORFS dùng một bản OpenROAD mới từ floorplan tới route, dữ liệu giữ nguyên trong file `.odb`. Đừng chép script `tools/eco` sang: chúng gắn với SKY130 và OpenLane.
+
+| Việc | SKY130 cũ | 45nm ở đây |
+|---|---|---|
+| Antenna | `s4c_round.py`, từng lượt bằng tay | Tự chạy sau route, tối đa `MAX_REPAIR_ANTENNAS_ITER_DRT` vòng, chỉ route lại net bị sửa |
+| Setup, hold | Đổi cỡ cell, chèn buffer sau route (`s6*`) | ORFS sửa **trước** detailed route. Còn âm sau route thì tăng nhẹ `SETUP_SLACK_MARGIN` hoặc `HOLD_SLACK_MARGIN` rồi chạy lại từ CTS |
+| Kiểm lại | Nhập về OpenLane | `make drc`, rồi `full32/sim.sh row` hoặc `gls` |
+
+Chạy lại từ CTS, giữ nguyên floorplan và place:
+
+```bash
+./run.sh nangate45 row32 clean_cts && ./run.sh nangate45 row32 clean_route && ./run.sh nangate45 row32 clean_finish && ./run.sh nangate45 row32
+```
+
+Row chạy nhanh nên lỗi ở row thì luôn chạy lại, không ECO tay. Sửa row xong phải chạy lại cả chip, vì chip dùng bản cứng của row.
+
+**ECO tay chỉ dành cho `full32` khi còn vài lỗi mà chạy lại quá lâu.** Phần này chưa làm thử ở 45nm. Bài học mang sang:
+
+- Sao lưu `5_route.odb` trước. Mỗi lượt chỉ sửa một loại lỗi.
+- Gỡ filler quanh chỗ cần chèn cell, route xong mới lấp lại.
+- Đường clock chỉ dùng họ `CLKBUF`.
+- Không chạy OpenRCX trong cùng tiến trình trước detailed route (bản cũ báo lỗi DRT-1010).
+- Buffer mới phải nối đúng driver và đủ sink cũ. So netlist trước và sau, rồi chạy DRC và `gls` lại từ đầu.
 
 ## Bảng tra nhanh
 

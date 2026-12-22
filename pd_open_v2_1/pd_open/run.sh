@@ -28,7 +28,7 @@ if [ "$CASE" = full32 ] || [ "$CASE" = row32 ]; then
         bash $F/sim.sh row
         bash pd_open/summary.sh nangate45 row32
     }
-    if [ "$CASE" = row32 ]; then row; exit; fi
+    if [ "$CASE" = row32 ]; then if [ -n "$3" ]; then orfs DESIGN_CONFIG=$R "$3"; else row; fi; exit; fi
     [ -s $F/sram/out/gemm_sram_1rw1r_64x512.gds ] || bash $F/sram/gen.sh
     python3 $F/check.py
     if [ -n "$3" ]; then orfs DESIGN_CONFIG=$C "$3"; exit; fi

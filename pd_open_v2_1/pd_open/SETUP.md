@@ -10,7 +10,7 @@ Chạy xong hoặc gặp lỗi thì đọc thêm [KINHNGHIEM.md](KINHNGHIEM.md):
 - Hệ điều hành nào cũng được, miễn chạy được Docker và bash. Windows chưa có Linux thì làm phụ lục cuối file trước.
 - Không đổi phiên bản image Docker, không sửa RTL trong `rtl/` và `pd_open/rtl/`.
 - Bản chính là `full32` (32×32, 45nm). Đừng tự đổi sang bản nhỏ hay PDK khác khi gặp lỗi.
-- Flow P&R của thiết kế này **chưa từng chạy thật**. Có lỗi thì đọc log thật, đừng đoán, và đừng báo PASS khi chưa thấy dòng `GATE ... PASS`.
+- `pe4` và `row32` đã chạy đạt trên GitHub Actions. Ghép cả chip `full32` thì **chưa từng chạy**. Có lỗi thì đọc log thật, đừng đoán, và đừng báo PASS khi chưa thấy dòng `GATE ... PASS`.
 - Không xoá file nào ngoài `pd_open/runs/`, `full32/runs/` và `full32/sram/out/`.
 
 ## Tool cần có

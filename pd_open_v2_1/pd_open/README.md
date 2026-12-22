@@ -124,7 +124,14 @@ iverilog -g2012 -DMAC_MODEL -DN=8 -o pe.vvp tb/tb_pe_top.v rtl/gemm_pe_top.v ../
 - Đã kiểm: netlist một row khớp RTL 1.000 chu kỳ; đảo chân một cell thì báo FAIL.
 - Đã kiểm: floorplan (`check.py`) PASS với kích thước SRAM thật.
 - **Chưa sạch:** DRC riêng SRAM bằng deck của ORFS còn **143 lỗi**, đều nằm trong cell của OpenRAM: 135 `WELL.4` (bề rộng well ở mảng bitcell), 8 `VIA2.1` (cỡ via2). Lưới và antenna 0 lỗi. `summary.sh` đếm riêng số này, `GATE drc` chỉ chấm phần ngoài SRAM.
-- **Chưa chạy:** OpenROAD (P&R, CTS, timing), DRC row và chip, `gls` trên netlist sau layout. Máy soạn không có Docker.
+- Đã chạy thật bằng OpenROAD trên GitHub Actions ([lần chạy](https://github.com/HoangNhan2412-ICD/GEMM32-ASIC-sky130/actions/runs/51107083985), 22/12/2026), 10 ns, typical:
+
+  | Khối | Diện tích cell | Setup | Hold | DRC | Netlist sau layout = RTL |
+  |---|---:|---:|---:|---|---|
+  | `row32`: một row 32 PE, dùng cho `full32` | 37.903 µm² | +2,52 ns | +0,04 ns | 0 lỗi | PASS |
+  | `pe4`: mảng 4×4 | 16.236 µm² | +7,36 ns | +0,07 ns | 0 lỗi | chưa so |
+
+- **Chưa chạy:** ghép cả chip `full32` (P&R, timing, DRC) và `gls` trên netlist sau layout của chip.
 
 Bản thu nhỏ:
 
@@ -132,7 +139,7 @@ Bản thu nhỏ:
 - Đã kiểm: netlist chip S = 4 và 8 sau Yosys (cổng logic chung, chưa phải cell 45nm/130nm) PASS cùng testbench.
 - Đã kiểm: netlist chip S = 4 map sang cell IHP bằng Yosys PASS qua `gls.sh` (chưa qua P&R); đảo chân một cell thì `gls.sh` báo FAIL.
 - Đã kiểm: mảng PE PASS với 4×4, 8×8, 16×16.
-- **Chưa kiểm:** ORFS, P&R, DRC, LVS, timing. Tên biến cấu hình đối chiếu với commit `4d6cab2e7` của ORFS, đúng commit của image mà `run.sh` dùng.
+- **Chưa kiểm** với `chip4`, `chip8` và mọi khối trên IHP: ORFS, P&R, DRC, LVS, timing. Tên biến cấu hình đối chiếu với commit `4d6cab2e7` của ORFS, đúng commit của image mà `run.sh` dùng.
 
 ## Nguồn
 

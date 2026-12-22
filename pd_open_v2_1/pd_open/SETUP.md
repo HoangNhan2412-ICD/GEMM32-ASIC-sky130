@@ -9,8 +9,9 @@ Chạy xong hoặc gặp lỗi thì đọc thêm [KINHNGHIEM.md](KINHNGHIEM.md):
 - Đi lần lượt từng bước. Mỗi bước đưa lệnh, chờ người dùng dán kết quả, so với phần **Đúng khi** rồi mới sang bước sau.
 - Hệ điều hành nào cũng được, miễn chạy được Docker và bash. Windows chưa có Linux thì làm phụ lục cuối file trước.
 - Không đổi phiên bản image Docker, không sửa RTL trong `rtl/` và `pd_open/rtl/`.
+- Bản chính là `full32` (32×32, 45nm). Đừng tự đổi sang bản nhỏ hay PDK khác khi gặp lỗi.
 - Flow P&R của thiết kế này **chưa từng chạy thật**. Có lỗi thì đọc log thật, đừng đoán, và đừng báo PASS khi chưa thấy dòng `GATE ... PASS`.
-- Không xoá file nào ngoài thư mục `pd_open/runs/`.
+- Không xoá file nào ngoài `pd_open/runs/`, `full32/runs/` và `full32/sram/out/`.
 
 ## Tool cần có
 
@@ -27,7 +28,15 @@ Chạy xong hoặc gặp lỗi thì đọc thêm [KINHNGHIEM.md](KINHNGHIEM.md):
 **Tất cả nằm trong một image Docker 1,09 GB:** `openroad/orfs:26Q4-833-g4d6cab2e7`. Tải image là đủ, không phải cài từng tool.
 Ngoài ra chỉ cần **Docker** và **git**. Không cần Vivado, Synopsys, Cadence hay license.
 
-Thêm **Icarus Verilog** (`iverilog`) và `curl` để mô phỏng netlist cuối. **KLayout bản có giao diện** thì không bắt buộc, chỉ để mở xem GDS.
+**Riêng SRAM:** `full32/sram/gen.sh` tự tải image `python:3.13-slim` và, bên trong nó, các gói sau từ PyPI. Không phải cài tay:
+
+| Gói | Phiên bản | Ghi chú |
+|---|---|---|
+| `openram` | 1.2.48 | Kèm sẵn công nghệ `freepdk45` |
+| `numpy` | 2.2.6 | **Đừng nâng lên 2.5:** OpenRAM dừng giữa chừng |
+| `scipy`, `scikit-learn` | 1.18.1, 1.10.0 | OpenRAM cần |
+
+Thêm **Python 3 có tkinter** (`python3-tk`) để kiểm floorplan, **Icarus Verilog** (`iverilog`) và `curl` để mô phỏng netlist cuối. **KLayout bản có giao diện** thì không bắt buộc, chỉ để mở xem GDS.
 
 Máy: chip Intel/AMD 64-bit (image chỉ có bản amd64). Nên có RAM 16 GB và trống 30 GB ổ đĩa (con số ước lượng, chưa đo).
 
@@ -36,7 +45,7 @@ Máy: chip Intel/AMD 64-bit (image chỉ có bản amd64). Nên có RAM 16 GB v�
 Cài Docker và git (Ubuntu/Debian; hệ khác xem https://docs.docker.com/engine/install). Đã có thì bỏ qua:
 
 ```bash
-sudo apt update && sudo apt install -y docker.io git iverilog curl
+sudo apt update && sudo apt install -y docker.io git iverilog curl python3-tk
 ```
 ```bash
 sudo usermod -aG docker $USER
@@ -83,15 +92,61 @@ cd ~ && git clone --depth 1 -b pd-open-v2.1 https://github.com/HoangNhan2412-ICD
 cd ~/GEMM32-ASIC-sky130/pd_open_v2_1/pd_open && ls
 ```
 
-**Đúng khi:** thấy `run.sh`, `summary.sh`, `config.mk`, `constraint.sdc`, `rtl`, `tb`.
+**Đúng khi:** thấy `run.sh`, `summary.sh`, `full32`, `config.mk`, `rtl`, `tb`.
 
 ## Bước 3 — Chạy
 
-Luôn chạy trong `~/GEMM32-ASIC-sky130/pd_open_v2_1/pd_open`. Đi từ nhỏ tới lớn:
+Luôn chạy trong `~/GEMM32-ASIC-sky130/pd_open_v2_1/pd_open`.
+
+**3.1. Thử tool bằng bản nhỏ nhất trước** (hỏng ở đây thì `full32` cũng hỏng, mà tìm ra nhanh hơn):
 
 ```bash
-./run.sh nangate45 pe4 synth 2>&1 | tee pe4_synth.log
+./run.sh nangate45 pe4 2>&1 | tee pe4.log
 ```
+
+**Đúng khi:** có `GATE setup PASS`, `GATE hold PASS`, `GATE drc PASS`.
+
+**3.2. Sinh SRAM** (một lần, khoảng 20 phút):
+
+```bash
+bash full32/sram/gen.sh 2>&1 | tee sram.log
+```
+
+**Đúng khi:** dòng cuối là `GATE sram PASS`.
+
+**3.3. Kiểm floorplan và mô phỏng RTL** với chính SRAM vừa sinh:
+
+```bash
+python3 full32/check.py && bash full32/sim.sh rtl
+```
+
+**Đúng khi:** có `CHECK PASS`, ba dòng `PASS job=`, và `GATE sim_rtl PASS`.
+
+**3.4. Chạy bản đủ 32×32.** Rất lâu, nên chạy nền:
+
+```bash
+nohup ./run.sh nangate45 full32 > full32.log 2>&1 &
+```
+```bash
+tail -f full32.log
+```
+
+**Đúng khi:** `GATE sim_row PASS`, rồi hai cụm `== nangate45 row32` và `== nangate45 full32` không có dòng `FAIL`.
+Row chưa sạch thì script dừng, không chạy tiếp chip.
+Lỗi DRC ở chip: xem lỗi nằm trong `gemm_sram_...` hay ngoài; SRAM của OpenRAM có sẵn 143 lỗi bên trong (135 `WELL.4`, 8 `VIA2.1`), chỉ lỗi ngoài SRAM mới phải sửa.
+
+**3.5. Mô phỏng netlist cuối của cả chip:**
+
+```bash
+bash full32/sim.sh gls
+```
+
+**Đúng khi:** `GATE sim_gls PASS`. Icarus biên dịch netlist này rất chậm. Thử một job trước: `JOBS=1 bash full32/sim.sh gls`.
+
+Kết quả ở `runs/results/nangate45/gemm32_full/base/`; row ở `.../gemm32_full_ProcessingElementRow/base/`.
+
+### Không bắt buộc: bản thu nhỏ
+
 ```bash
 ./run.sh nangate45 chip4 2>&1 | tee chip4_nangate45.log
 ```
@@ -103,9 +158,9 @@ Luôn chạy trong `~/GEMM32-ASIC-sky130/pd_open_v2_1/pd_open`. Đi từ nhỏ t
 ```
 
 **Đúng khi:** cuối log có `AREA ...` và các dòng `GATE setup / hold / drc / antenna / lvs`, tất cả là `PASS`.
-Riêng `nangate45` thì `antenna` và `lvs` là `SKIP`, vì PDK này không có bộ luật tương ứng trong ORFS.
+Riêng `nangate45` thì `antenna` là `SKIP` vì đã nằm trong `GATE drc`, còn `lvs` là `SKIP` vì ORFS không có deck.
 
-Bước cuối, mô phỏng netlist sau layout (chỉ `ihp-sg13g2`). LVS không thấy được lỗi logic, bước này thấy:
+Mô phỏng netlist sau layout của bản nhỏ (chỉ `ihp-sg13g2`). LVS không thấy được lỗi logic, bước này thấy:
 
 ```bash
 ./gls.sh chip4
@@ -116,7 +171,7 @@ Bước cuối, mô phỏng netlist sau layout (chỉ `ihp-sg13g2`). LVS không 
 
 **Đúng khi:** dòng cuối là `GATE gls PASS`. `chip4` mất khoảng 1 phút, `chip8` lâu hơn nhiều.
 
-Lấy số liệu báo cáo từ lần chạy `ihp-sg13g2 chip8`. Xem lại số bất cứ lúc nào: `./summary.sh ihp-sg13g2 chip8`.
+Xem lại số bất cứ lúc nào: `./summary.sh nangate45 full32` hoặc `./summary.sh ihp-sg13g2 chip8`.
 Máy tắt giữa chừng thì gõ lại đúng lệnh cũ, flow chạy tiếp từ bước còn dở.
 
 Kết quả ở `runs/results/<platform>/gemm32_v2_1/<khối>/`: `6_final.gds` (layout), `6_final.v` (netlist), `6_final.spef` (RC).
@@ -150,7 +205,9 @@ klayout runs/results/ihp-sg13g2/gemm32_v2_1/chip8/6_final.gds
 | `Cannot connect to the Docker daemon` | `sudo service docker start` |
 | `Killed`, `exit 137`, hoặc máy treo | Thiếu RAM. Chạy `NUM_CORES=4 ./run.sh ...`. WSL mặc định chỉ lấy 50% RAM; muốn tăng thì tạo `C:\Users\<tên>\.wslconfig` gồm hai dòng `[wsl2]` và `memory=12GB`, rồi `wsl --shutdown` |
 | `$'\r': command not found` | Code bị Windows đổi xuống dòng. Clone lại bên trong Ubuntu |
-| `GATE setup FAIL` | Tăng `clk_period` trong `constraint.sdc`, xoá thư mục `runs/`, chạy lại |
+| `GATE setup FAIL` | Tăng `clk_period` (`full32`: trong `chip.sdc` và `ProcessingElementRow/row.sdc`, hai file phải bằng nhau; bản nhỏ: `constraint.sdc`), xoá `runs/`, chạy lại |
+| `macros.tcl: ... lớn hơn plan` | SRAM hoặc row to hơn ô đã chừa. Sửa `sw`, `sh`, `rh` trong `full32/plan.tcl`, chạy `check.py`, chép DIE và CORE nó in ra vào `config.mk` |
+| `only 0-dimensional arrays can be converted` khi sinh SRAM | numpy quá mới. Dùng đúng `gen.sh`, đừng cài OpenRAM tay |
 | Lỗi khác | Gửi 50 dòng cuối của file `.log` và tên bước đang chạy |
 
 ## Phụ lục — Chỉ dành cho máy Windows chưa có Linux

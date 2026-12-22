@@ -1,3 +1,4 @@
 runs/
 *.vvp
 *.log
+full32/sram/out/

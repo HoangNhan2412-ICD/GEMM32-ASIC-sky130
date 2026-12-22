@@ -2,6 +2,7 @@
 
 Rút từ nhật ký các lần chạy trong cùng repo này: `NHATKY.md`, `HUONGDAN.md` (nhánh `main`), `docs/TIEN_DO_SIGNOFF.md`, `tools/eco/README.md` (nhánh `eco-signoff-wip`).
 Mọi con số dưới đây là của dự án SKY130 cũ, RTL và tool khác bản này. Dùng để biết trước chỗ dễ hỏng, không dùng làm kết quả của `pd_open`.
+PDK lần này là **45nm**, không phải SKY130: chỉ mang kinh nghiệm sang, không mang cell, SRAM hay cấu hình.
 
 ## Tool của dự án cũ
 
@@ -21,32 +22,41 @@ Mọi con số dưới đây là của dự án SKY130 cũ, RTL và tool khác b
 
 Tool đổi chân A_N và B của một cell `and2b` khi sửa timing. Cell này không giao hoán nên cột 23 của kết quả sai. LVS vẫn khớp, vì layout khớp với netlist đã sai. Lỗi nằm im qua nhiều lần chạy vì lúc mô phỏng core, phần row vẫn dùng RTL.
 
-**Ở đây:** `config.mk` đã đặt `SKIP_PIN_SWAP = 1`. Chạy xong luôn chạy `./gls.sh <khối>`. Đã thử cố tình đảo chân một cell ở ba chỗ khác nhau, `gls` bắt được cả ba.
+**Ở đây:** mọi `config.mk` đã đặt `SKIP_PIN_SWAP = 1`. `full32`: `run.sh` tự so netlist row với RTL trước khi ghép chip, xong chạy thêm `full32/sim.sh gls`. Nangate45 không có LVS nên bước này càng không được bỏ. Bản nhỏ: `./gls.sh <khối>`. Đã thử cố tình đảo chân một cell ở ba chỗ khác nhau, `gls` bắt được cả ba.
 
 ### 2. "Timing sạch" phải nói rõ sạch ở corner nào, tính những path nào
 
 Bản `core_v11` từng ghi 100 MHz. Khi kiểm đủ cả path đi qua macro thì chỉ được khoảng 53 MHz ở điều kiện thường. Bản chốt cuối cùng chạy 50 MHz.
 
-**Ở đây:** không có macro, và `ihp-sg13g2` kiểm cả slow lẫn fast. Báo cáo số nào thì ghi kèm corner. `nangate45` chỉ có typical nên đừng lấy làm số signoff.
-Nếu slow không đạt 10 ns, đặt `clk_period` là `20.0` (50 MHz) trong `constraint.sdc` rồi chạy lại. Một kết quả 50 MHz sạch có giá trị hơn 100 MHz còn âm.
+**Ở đây:** `full32` có 24 SRAM và 32 row cứng, nên path chết nhiều khả năng nằm ở chỗ qua macro: SRAM ra dữ liệu sau sườn xuống, chỉ còn nửa chu kỳ. Đọc riêng nhóm path đó trong báo cáo. `nangate45` chỉ có typical: ghi rõ "typical 1,1 V 25°C" cạnh mọi con số.
+Nếu không đạt 10 ns, đặt `clk_period` là `20.0` (50 MHz) trong file `.sdc` rồi chạy lại. Một kết quả 50 MHz sạch có giá trị hơn 100 MHz còn âm.
 
 ### 3. Antenna: route lại cả chip không bao giờ hết
 
 OpenLane 1.0.2 phải route lại cả chip sau mỗi vòng sửa, và mỗi lần lại sinh vi phạm mới: 1136 → 446 → 293 chân, trong đó 266 chân là chân mới. Chỉ về 0 khi dùng OpenROAD mới, route lại đúng những net bị sửa.
 
-**Ở đây:** image ORFS là bản mới, tự sửa antenna sau route (mặc định 5 vòng). `summary.sh` có dòng `GATE antenna`. Nếu còn vi phạm, tăng `MAX_REPAIR_ANTENNAS_ITER_DRT` trong `config.mk` trước khi nghĩ tới sửa tay.
+**Ở đây:** image ORFS là bản mới, tự sửa antenna sau route (mặc định 5 vòng). `summary.sh` có dòng `GATE antenna` (IHP). Với Nangate45, luật antenna nằm trong bộ DRC của KLayout nên tính vào `GATE drc`. Nếu còn vi phạm, tăng `MAX_REPAIR_ANTENNAS_ITER_DRT` trong `config.mk` trước khi nghĩ tới sửa tay.
 
 ### 4. Nghẽn dây là lỗi floorplan, không phải do xui
 
 Gom SRAM thành một khối thì global route nghẽn tới mức crash. Khi còn đúng một lỗi short, đổi ba seed khác nhau vẫn ra cùng lỗi ở cùng chỗ.
 
-**Ở đây:** lỗi route lặp lại cùng một chỗ thì đừng chạy lại cầu may. Giảm `CORE_UTILIZATION` từ 50 xuống 40 để chip rộng ra.
+**Ở đây:** `full32` trải SRAM ra ba phía mảng, không gom một chỗ, và chừa khe giữa mọi SRAM. Lỗi route lặp lại cùng một chỗ thì đừng chạy lại cầu may: nới khe trong `full32/plan.tcl` (`vgap`, `hgap`, `chan`, `band`), hoặc `rh` nếu nghẽn trong row. Bản nhỏ thì giảm `CORE_UTILIZATION` từ 50 xuống 40.
 
 ### 5. Đi từ nhỏ lên lớn, mỗi tầng qua rồi mới lên tầng sau
 
 Dự án cũ đi PE (2 phút) → row (27 phút) → array (3 giờ) → core (7 đến 9,5 giờ). Lỗi tìm thấy ở PE mất vài phút, cũng lỗi đó ở core mất cả ngày.
 
-**Ở đây:** `pe4 synth` → `chip4` nangate45 → `chip4` ihp → `chip8` ihp.
+**Ở đây:** `pe4` → SRAM → row → chip `full32`. `run.sh` không cho nhảy tầng.
+
+### Khác SKY130 ở chỗ nào
+
+| | SKY130 cũ | 45nm `full32` |
+|---|---|---|
+| Lớp kim loại | 5: row chặn hết, 256 dây weight không băng qua mảng được | 10: row dùng metal1–4, dây weight đi metal5 trở lên. Không cần sửa RTL |
+| SRAM | 32×512 có sẵn trong PDK | 64×512, tự sinh bằng OpenRAM |
+| Hold giữa hai row | Khe hẹp, không đặt được buffer | Sửa ngay trong row: `row.sdc` đặt `-min 0` ở ngõ vào và ngõ ra |
+| Tên chân nguồn SRAM | `vccd1`, `vssd1` | `vdd`, `gnd`; đã nối trong `global_connect.tcl` |
 
 ## Bảng tra nhanh
 
@@ -76,7 +86,7 @@ Dự án cũ đi PE (2 phút) → row (27 phút) → array (3 giờ) → core (7
 - **Không chạy hai run lớn cùng lúc.**
 - **Ghi nhật ký:** mỗi lần chạy chỉ đổi một thứ, ghi đã đổi gì và ra số gì. Nhờ vậy mới tìm được lỗi cột 23.
 
-## Cỡ của bản này
+## Cỡ của bản thu nhỏ
 
 Tổng hợp bằng Yosys với cell IHP (typical), **chưa P&R**. Cạnh chip tính theo `CORE_UTILIZATION = 50`:
 

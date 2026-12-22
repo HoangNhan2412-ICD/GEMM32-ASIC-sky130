@@ -35,7 +35,10 @@ Nếu không đạt 10 ns, đặt `clk_period` là `20.0` (50 MHz) trong file `.
 
 OpenLane 1.0.2 phải route lại cả chip sau mỗi vòng sửa, và mỗi lần lại sinh vi phạm mới: 1136 → 446 → 293 chân, trong đó 266 chân là chân mới. Chỉ về 0 khi dùng OpenROAD mới, route lại đúng những net bị sửa.
 
-**Ở đây:** image ORFS là bản mới, tự sửa antenna sau route (mặc định 5 vòng). `summary.sh` có dòng `GATE antenna` (IHP). Với Nangate45, luật antenna nằm trong bộ DRC của KLayout nên tính vào `GATE drc`. Nếu còn vi phạm, tăng `MAX_REPAIR_ANTENNAS_ITER_DRT` trong `config.mk` trước khi nghĩ tới sửa tay.
+**Ở đây:**
+
+- `ihp-sg13g2`: ORFS tự sửa antenna sau route (mặc định 5 vòng), xem `GATE antenna`. Còn vi phạm thì tăng `MAX_REPAIR_ANTENNAS_ITER_DRT` trước khi nghĩ tới sửa tay.
+- `nangate45`: LEF không khai luật antenna nên ORFS **không tự sửa gì**, nhưng DRC vẫn kiểm và tính vào `GATE drc`. Lần chạy đầu của `pe4` có đúng 2 lỗi loại này. Deck bỏ qua dây có driver, nên chỉ dây đi từ chân ngõ vào mới lỗi. `antenna.tcl` gắn diode vào các dây đó trước global route.
 
 ### 4. Nghẽn dây là lỗi floorplan, không phải do xui
 
@@ -66,7 +69,7 @@ Dự án cũ đi PE (2 phút) → row (27 phút) → array (3 giờ) → core (7
 
 | Việc | SKY130 cũ | 45nm ở đây |
 |---|---|---|
-| Antenna | `s4c_round.py`, từng lượt bằng tay | Tự chạy sau route, tối đa `MAX_REPAIR_ANTENNAS_ITER_DRT` vòng, chỉ route lại net bị sửa |
+| Antenna | `s4c_round.py`, từng lượt bằng tay | `antenna.tcl` gắn diode cho dây ngõ vào dài trước route. ORFS không tự sửa được vì LEF thiếu luật |
 | Setup, hold | Đổi cỡ cell, chèn buffer sau route (`s6*`) | ORFS sửa **trước** detailed route. Còn âm sau route thì tăng nhẹ `SETUP_SLACK_MARGIN` hoặc `HOLD_SLACK_MARGIN` rồi chạy lại từ CTS |
 | Kiểm lại | Nhập về OpenLane | `make drc`, rồi `full32/sim.sh row` hoặc `gls` |
 

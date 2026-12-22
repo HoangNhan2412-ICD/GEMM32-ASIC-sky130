@@ -18,3 +18,4 @@ override export MIN_CLK_ROUTING_LAYER = metal2
 export PLACE_DENSITY_LB_ADDON = 0.08
 export TNS_END_PERCENT        = 100
 export SKIP_PIN_SWAP          = 1
+export PRE_GLOBAL_ROUTE_TCL   = $(HERE)/../antenna.tcl

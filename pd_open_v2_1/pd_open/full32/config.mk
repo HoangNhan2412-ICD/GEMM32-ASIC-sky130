@@ -29,3 +29,4 @@ export PLACE_DENSITY_LB_ADDON = 0.10
 export TNS_END_PERCENT        = 100
 # Bài học SKY130: tool đổi chân cell không giao hoán làm sai logic mà LVS vẫn khớp
 export SKIP_PIN_SWAP          = 1
+export PRE_GLOBAL_ROUTE_TCL   = $(HERE)/../antenna.tcl
